@@ -1,0 +1,491 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>豪哥鮮遞｜新春年菜預購</title>
+<meta name="description" content="豪哥鮮遞新春年菜預購：開胃冷盤、圍爐湯品、年菜主菜，自用送禮都合適。">
+<meta property="og:title" content="豪哥鮮遞｜新春年菜預購">
+<meta property="og:description" content="開胃冷盤、圍爐湯品、年菜主菜，線上預購。">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=LXGW+WenKai+TC:wght@400;700&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: warm, festive but restrained — a family New Year table, not a supermarket flyer
+   IDEA: a red-sealed menu card from the brand's night sea; plum petals drift over it
+   PICTURE: navy hero with the calligraphy logo and a stamped 預購 seal; then the dishes as plated photo cards
+   COLOUR and TYPE: brand navy, rice-paper ivory, one vermilion (春聯紅); LXGW WenKai TC titles, Noto Sans TC body
+   LAYOUT: hero → how to use (filters) → dish grid → checkout → lookup → footer */
+:root{color-scheme:light dark;--navy:#13294b;--sea:#0b1b33;--red:#c8372d;--reds:light-dark(#fbe9e5,#3b1d1a);--pearl:#f5f2ec;--mist:#9db0cc;
+ --bg:light-dark(#f7f2e9,#0a1628);--card:light-dark(#fffdf8,#112240);--ink:light-dark(#1b2440,#e9edf4);--mute:light-dark(#6a6f7d,#9aa8bf);--line:light-dark(#e6dccb,#22355a);--soft:light-dark(#efe6d6,#162a4d)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.7 "Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"LXGW WenKai TC","BiauKai","DFKai-SB","KaiTi",serif;font-weight:700;line-height:1.15;margin:0;text-wrap:balance}
+h2{font-size:clamp(28px,4vw,40px);letter-spacing:.06em}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none}
+:focus-visible{outline:3px solid var(--red);outline-offset:3px}
+a{color:inherit}
+.wrap{max-width:1180px;margin:auto;padding:0 max(5vw,18px)}
+.band{padding:clamp(48px,7vw,90px) 0}
+.eyebrow{display:block;color:var(--red);font-size:15px;margin-bottom:8px;letter-spacing:.08em}
+.lead{color:var(--mute);max-width:40em;margin:12px 0 0}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:50px;padding:0 26px;border-radius:999px;font-weight:700;text-decoration:none;transition:transform .2s,filter .2s}
+.btn:hover{transform:translateY(-2px)}
+.btn.red{background:var(--red);color:#fff}
+.btn.pearl{background:var(--pearl);color:var(--navy)}
+.btn.ghost{border:1.5px solid rgb(245 242 236/.5);color:var(--pearl)}
+.btn[disabled]{opacity:.5;pointer-events:none}
+.preview{background:var(--red);color:#fff;text-align:center;font-size:14px;padding:6px 12px}
+.preview:empty{display:none}
+
+/* hero */
+.hero{position:relative;overflow:hidden;background:radial-gradient(120% 90% at 75% -10%,#26487c 0%,#13294b 40%,#0b1b33 75%,#071226 100%);color:var(--pearl)}
+.petals{position:absolute;inset:0;pointer-events:none}
+.pt{position:absolute;top:-30px;width:var(--s);height:var(--s);animation:fall var(--d) linear infinite;animation-delay:var(--dl);opacity:0}
+.pt svg{width:100%;height:100%;animation:spin calc(var(--d)/2) ease-in-out infinite alternate}
+@keyframes fall{0%{transform:translate(0,-20px);opacity:0}8%{opacity:.85}100%{transform:translate(var(--x),110vh);opacity:0}}
+@keyframes spin{from{transform:rotate(-40deg)}to{transform:rotate(60deg)}}
+.hin{position:relative;display:grid;grid-template-columns:minmax(0,1fr);gap:28px;align-items:center;padding-top:56px;padding-bottom:110px}
+@media(min-width:860px){.hin{grid-template-columns:minmax(0,7fr) minmax(0,5fr)}}
+.top{display:flex;justify-content:space-between;align-items:center;padding-top:20px;position:relative;z-index:2}
+.top a{text-decoration:none;font-family:"LXGW WenKai TC",serif;letter-spacing:.2em;font-size:19px}
+.top nav a{font-family:inherit;letter-spacing:0;font-size:15px;padding:10px 12px;color:#d9e2f0}
+.title{position:relative}
+.title .kicker{font-size:17px;color:var(--mist);letter-spacing:.3em}
+.title h1{font-size:clamp(48px,9vw,104px);letter-spacing:.1em;margin-top:10px;opacity:0;animation:up 1.2s .2s ease forwards}
+.seal{position:absolute;right:4px;top:-10px;width:clamp(64px,9vw,92px);aspect-ratio:1;border-radius:14px;background:var(--red);color:#fff;display:grid;place-items:center;font-family:"LXGW WenKai TC",serif;font-size:clamp(20px,2.6vw,28px);line-height:1.05;text-align:center;box-shadow:0 8px 24px -8px rgb(200 55 45/.7);transform:rotate(8deg) scale(1.8);opacity:0;animation:stamp .55s 1s cubic-bezier(.2,1.6,.4,1) forwards}
+.seal::after{content:"";position:absolute;inset:5px;border:1.5px solid rgb(255 255 255/.6);border-radius:10px}
+@media(min-width:860px){.seal{right:auto;left:min(40vw,500px);top:-18px}}
+@keyframes stamp{to{opacity:1;transform:rotate(8deg) scale(1)}}
+@keyframes up{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+.facts{display:flex;flex-wrap:wrap;gap:10px;margin-top:24px;opacity:0;animation:up 1.2s .5s ease forwards}
+.fact{border:1px solid rgb(255 255 255/.2);background:rgb(255 255 255/.06);border-radius:14px;padding:10px 16px;font-size:15px}
+.fact b{display:block;font-size:20px;color:#fff;font-weight:700;letter-spacing:.04em}
+.fact.hot{border-color:rgb(200 55 45/.8);background:rgb(200 55 45/.18)}
+.hero .acts{display:flex;flex-wrap:wrap;gap:12px;margin-top:28px;opacity:0;animation:up 1.2s .7s ease forwards}
+.mark{position:relative;width:min(100%,440px);aspect-ratio:753/393;justify-self:center;opacity:0;animation:up 1.2s .4s ease forwards}
+.mark img{position:absolute;inset:0;width:100%;height:100%}
+.mark .fish{transform-origin:69.2% 10.2%;animation:swing 3.6s ease-in-out infinite alternate}
+@keyframes swing{from{transform:rotate(-5deg)}to{transform:rotate(6deg)}}
+.wave{position:absolute;left:0;right:0;bottom:-1px;height:70px}
+.wave svg{width:200%;height:100%;animation:drift 26s linear infinite}
+@keyframes drift{to{transform:translateX(-50%)}}
+
+/* usage + filters */
+.uses{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:12px;margin-top:26px}
+.use{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px;text-align:left;transition:transform .2s,border-color .2s,box-shadow .2s}
+.use:hover{transform:translateY(-3px)}
+.use.on{border-color:var(--red);box-shadow:0 0 0 2px var(--reds)}
+.use b{display:block;font-family:"LXGW WenKai TC",serif;font-size:22px}
+.use span{color:var(--mute);font-size:14px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:20px;margin-top:28px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:22px;overflow:hidden;display:flex;flex-direction:column;transition:border-color .2s,box-shadow .3s,transform .3s;opacity:0;transform:translateY(18px)}
+.card.in{opacity:1;transform:none;transition:opacity .6s,transform .6s,border-color .2s,box-shadow .3s}
+.card.on{border-color:var(--red);box-shadow:0 14px 34px -20px rgb(200 55 45/.7)}
+.ph{position:relative;aspect-ratio:4/3;overflow:hidden;background:var(--soft)}
+.ph img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .8s cubic-bezier(.2,.7,.2,1)}
+.card:hover .ph .ill{transform:scale(1.05)}
+.ph .real{position:absolute;inset:0;opacity:0;transition:opacity .45s ease,transform .8s cubic-bezier(.2,.7,.2,1)}
+.ph.show .real{opacity:1}
+.ph .mode{position:absolute;left:12px;top:12px;background:rgb(255 253 248/.9);color:var(--navy,#13294b);font-size:12px;padding:3px 10px;border-radius:99px;letter-spacing:.05em}
+.ph .mode .b{display:none}.ph.show .mode .a{display:none}.ph.show .mode .b{display:inline}
+.thumb{position:absolute;right:10px;bottom:10px;width:78px;aspect-ratio:4/3;padding:0;border:2px solid #fffdf8;border-radius:10px;overflow:hidden;cursor:pointer;background:#fffdf8;box-shadow:0 6px 16px -6px rgb(11 27 51/.55);transition:transform .25s}
+.thumb:hover,.thumb:focus-visible{transform:scale(1.06)}
+.thumb img{width:100%;height:100%;object-fit:cover;display:block}
+.thumb span{position:absolute;left:0;right:0;bottom:0;background:rgb(11 27 51/.72);color:#fff;font-size:11px;text-align:center;line-height:1.6}
+
+.stHead{margin:56px 0 4px;padding-top:40px;border-top:1px solid var(--line)}
+.ph.ic{display:grid;place-items:center;background:radial-gradient(120% 90% at 30% 20%,#1d3a66,#0b1b33)}
+.ph.ic .ic{width:42%;height:auto;color:#f5f2ec;opacity:.92;transition:transform .6s cubic-bezier(.2,.7,.2,1)}
+.card:hover .ph.ic .ic{transform:scale(1.06) rotate(-3deg)}
+.hgrp{display:flex;align-items:baseline;gap:12px;margin:34px 0 16px}
+.hgrp h3{margin:0;font-family:'LXGW WenKai TC',serif;font-size:24px;letter-spacing:.08em;color:var(--navy,#13294b)}
+.hgrp span{font-size:12px;letter-spacing:.3em;color:var(--mute,#6a6f7d)}
+.rec{position:absolute;right:12px;top:12px;background:#b8862b;color:#fff;font-size:13px;padding:3px 10px;border-radius:99px}
+.recipe{margin-top:10px;background:none;border:0;padding:0;color:var(--red,#c8372d);font:inherit;font-size:14px;cursor:pointer;text-align:left}
+.recipe:hover{text-decoration:underline}
+.vars{display:grid;gap:8px;margin-top:6px}
+.vars .vr{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:14px}
+.step.sm button{width:30px;height:30px}
+.md{position:fixed;inset:0;z-index:80;background:rgb(11 27 51/.55);backdrop-filter:blur(3px);display:flex;justify-content:center;align-items:flex-start;overflow:auto;padding:4vh 16px;opacity:0;pointer-events:none;transition:opacity .25s}
+.md.open{opacity:1;pointer-events:auto}
+.mdp{background:var(--card,#fffdf8);border-radius:22px;max-width:760px;width:100%;overflow:hidden;transform:translateY(16px);transition:transform .3s;box-shadow:0 30px 80px -30px rgb(0 0 0/.5)}
+.md.open .mdp{transform:none}
+.mdh{position:relative;aspect-ratio:16/8;background:#0b1b33}
+.mdh img{width:100%;height:100%;object-fit:cover;display:block}
+.mdh .x{position:absolute;right:14px;top:14px;width:40px;height:40px;border-radius:50%;border:0;background:rgb(255 253 248/.92);font-size:20px;cursor:pointer}
+.mdb{padding:22px 26px 30px}
+.mdb h2{margin:0;font-family:'LXGW WenKai TC',serif;font-size:30px}
+.mdb .meta{color:var(--mute,#6a6f7d);margin:6px 0 14px}
+.gt{width:100%;border-collapse:collapse;font-size:14px;margin:8px 0 6px}
+.gt th,.gt td{border-bottom:1px solid var(--line);padding:8px 6px;text-align:left;vertical-align:top}
+.gt th{color:var(--mute,#6a6f7d);font-weight:500}
+.dish{border-top:1px solid var(--line);padding-top:22px;margin-top:22px}
+.dish img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:16px;display:block;margin-bottom:12px}
+.dish h3{margin:4px 0 2px;font-size:20px}
+.dish .dt{font-size:12px;color:var(--mute,#6a6f7d);letter-spacing:.08em}
+.dish .dt b{background:var(--soft,#f3ece0);color:var(--navy,#13294b);padding:2px 8px;border-radius:99px;font-weight:500;margin-right:6px}
+.dish .two{display:grid;grid-template-columns:1fr 1.4fr;gap:18px;margin-top:10px;font-size:14px}
+.dish ul,.dish ol{margin:4px 0 0;padding-left:20px}
+.dish h4{margin:8px 0 0;font-size:14px;color:var(--navy,#13294b)}
+.ideas h4{margin:14px 0 2px}.ideas p{margin:2px 0;font-size:14px;color:var(--mute,#6a6f7d)}
+@media(max-width:620px){.dish .two{grid-template-columns:1fr}.mdb{padding:18px 18px 26px}}
+.pay{margin-top:18px;padding:16px 18px;border:1px solid var(--line);border-radius:14px;background:var(--soft,#f3ece0)}
+.pay h4{margin:0 0 8px;font-size:15px}
+.pay dl{display:grid;grid-template-columns:4em 1fr;gap:6px 10px;margin:0 0 8px;font-size:14px}.pay dt{color:var(--mute,#6a6f7d)}.pay dd{margin:0}
+.pay .acct{letter-spacing:.08em;font-size:16px}
+.pay .mini{border:1px solid var(--line);background:#fff;border-radius:99px;padding:2px 10px;font-size:12px;cursor:pointer;margin-left:6px}
+.payf{display:grid;grid-template-columns:1fr 1fr auto;gap:8px;margin-top:8px}.payf input{min-width:0}
+@media(max-width:520px){.payf{grid-template-columns:1fr 1fr}.payf .btn{grid-column:1/-1}}
+.paid{margin:10px 0 0;color:#2f7d4a;font-size:14px}
+.ph .wt{position:absolute;left:12px;bottom:12px;background:rgb(11 27 51/.78);color:#fff;font-size:13px;padding:3px 10px;border-radius:99px;backdrop-filter:blur(4px)}
+.ph .gift{position:absolute;right:12px;top:12px;background:var(--red);color:#fff;font-size:13px;padding:3px 10px;border-radius:99px}
+.cb{padding:18px 20px 20px;display:flex;flex-direction:column;gap:8px;flex:1}
+.cb h3{font-size:24px;letter-spacing:.04em}
+.cb p{margin:0;color:var(--mute);font-size:15px}
+.tags{display:flex;flex-wrap:wrap;gap:6px}
+.tags i{font-style:normal;font-size:12px;padding:2px 9px;border-radius:99px;background:var(--soft);color:var(--mute)}
+.cf{display:flex;justify-content:space-between;align-items:center;margin-top:auto;padding-top:12px;border-top:1px dashed var(--line)}
+.price{font-size:22px;font-weight:700;font-variant-numeric:tabular-nums}
+.step{display:flex;align-items:center;gap:2px;border:1.5px solid var(--line);border-radius:999px;padding:3px}
+.step button{width:40px;height:40px;border-radius:50%;font-size:20px}
+.step button:hover{background:var(--soft)}
+.step b{min-width:26px;text-align:center}
+.empty{color:var(--mute);text-align:center;padding:30px 0;grid-column:1/-1}
+
+/* cart + checkout */
+.cart{position:fixed;left:50%;bottom:16px;transform:translate(-50%,150%);z-index:20;width:min(calc(100% - 24px),640px);background:var(--navy);color:#fff;border-radius:999px;padding:8px 8px 8px 24px;display:flex;align-items:center;gap:12px;box-shadow:0 18px 40px -12px rgb(7 18 38/.6);transition:transform .35s cubic-bezier(.3,1.3,.5,1)}
+.cart.show{transform:translate(-50%,0)}
+.cart.show.away{transform:translate(-50%,150%)}
+.cart span{flex:1;font-size:15px;line-height:1.3}.cart b{font-size:18px}
+.chk{display:grid;grid-template-columns:minmax(0,1fr);gap:22px;margin-top:26px}
+@media(min-width:880px){.chk{grid-template-columns:minmax(0,5fr) minmax(0,6fr);align-items:start}}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:clamp(20px,3vw,30px)}
+.panel h3{font-size:24px;margin-bottom:12px}
+.sum{list-style:none;margin:0;padding:0}
+.sum li{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px dashed var(--line)}
+.sum li span:last-child{white-space:nowrap;font-variant-numeric:tabular-nums}
+.total{display:flex;justify-content:space-between;align-items:baseline;margin-top:14px;font-size:24px;font-weight:700}
+.fld{display:block;margin-bottom:16px}
+[hidden]{display:none!important}
+.fld>span{display:block;font-size:14px;color:var(--mute);margin-bottom:6px}
+.fld input,.fld select,.fld textarea{width:100%;min-height:50px;border:1.5px solid var(--line);border-radius:12px;padding:10px 14px;background:var(--bg);font-size:16px}
+.fld textarea{min-height:80px;resize:vertical}
+.fld input:focus,.fld select:focus,.fld textarea:focus{border-color:var(--red);outline:none}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.seg label{display:flex;align-items:center;gap:8px;border:1.5px solid var(--line);border-radius:12px;padding:12px 14px;cursor:pointer}
+.seg label:has(input:checked){border-color:var(--red);background:var(--reds)}
+.seg input{accent-color:var(--red)}
+.err{color:var(--red);font-size:15px;margin:8px 0 0}.err:empty{display:none}
+.small{font-size:13px;color:var(--mute)}
+.receipt{text-align:center}
+.code{font-family:ui-monospace,Menlo,monospace;font-size:clamp(30px,6vw,40px);letter-spacing:.18em;font-weight:700;margin:6px 0 2px;color:var(--red)}
+.receipt .sum{text-align:left;margin-top:16px}
+.look{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px;max-width:520px}
+.look input{flex:1 1 200px;min-height:50px;border:1.5px solid var(--line);border-radius:999px;padding:0 20px;background:var(--card);font-family:ui-monospace,Menlo,monospace;letter-spacing:.12em;text-transform:uppercase;font-size:16px}
+.look .btn{background:var(--navy);color:#fff}
+.notice{margin-top:18px;padding:14px 18px;border-radius:14px;background:var(--reds);border:1px solid rgb(200 55 45/.25);font-size:15px}
+footer{background:var(--sea);color:var(--mist);padding:40px 0 100px;font-size:15px}
+footer b{font-family:"LXGW WenKai TC",serif;font-size:24px;letter-spacing:.2em;color:var(--pearl)}
+footer a{color:var(--pearl)}
+.toast{position:fixed;left:50%;top:18px;transform:translate(-50%,-160%);opacity:0;background:var(--navy);color:#fff;padding:12px 22px;border-radius:999px;z-index:30;transition:.3s;max-width:90vw;text-align:center}
+.toast.show{transform:translate(-50%,0);opacity:1}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.title h1,.facts,.hero .acts,.mark,.card{opacity:1;transform:none}.seal{opacity:1;transform:rotate(8deg)}.pt{display:none}}
+</style></head>
+<body>
+<div class="preview" id="preview"></div>
+<header class="hero">
+  <div class="petals" id="petals" aria-hidden="true"></div>
+  <div class="wrap top"><a href="index.html">豪哥鮮遞</a><nav><a href="#menu">年菜菜單</a><a href="#lookup">查詢訂單</a></nav></div>
+  <div class="wrap hin">
+    <div class="title">
+      <span class="kicker">共享鮮食的美好</span>
+      <h1 id="nyTitle">新春年菜<br>預購</h1>
+      <div class="seal" aria-hidden="true">年菜<br>預購</div>
+      <div class="facts">
+        <div class="fact hot"><span>預購至</span><b id="fDead">1/5（二）</b></div>
+        <div class="fact"><span>出貨日</span><b id="fShip">1/12 起</b></div>
+        <div class="fact"><span>預購倒數</span><b id="fLeft">—</b></div>
+      </div>
+      <div class="acts"><a class="btn red" href="#menu">挑選年菜</a><a class="btn ghost" href="#lookup">查詢訂單</a></div>
+    </div>
+    <div class="mark" aria-hidden="true"><img src="logo-ink.png" alt=""><img class="fish" src="logo-fish.png" alt=""></div>
+  </div>
+  <div class="wave" aria-hidden="true"><svg viewBox="0 0 2880 70" preserveAspectRatio="none"><path fill="currentColor" style="color:var(--bg)" d="M0 40c120 20 240 20 360 0s240-20 360 0 240 20 360 0 240-20 360 0 240 20 360 0 240-20 360 0 240 20 360 0 240-20 360 0V70H0z"/></svg></div>
+</header>
+
+<main>
+  <section class="band" id="menu" style="padding-top:36px">
+    <div class="wrap">
+      <span class="eyebrow">自用送禮都合適</span>
+      <h2>今年的年菜，交給豪哥</h2>
+      <p class="lead">冷盤冰涼上桌、湯品和主菜加熱即可，年夜飯不用在廚房忙一整天。依照用途挑選：</p>
+      <div class="notice" id="notice" hidden></div>
+      <div class="uses" id="uses"></div>
+      <div class="grid" id="grid"><p class="empty">讀取中…</p></div>
+      <div id="stBox">
+        <div class="stHead"><span class="eyebrow">澎湖家常菜單・一起加購</span><h2>年菜之外，冰箱也補一下</h2><p class="lead">澎湖直送、手工製作的花枝、魚漿、香腸，跟年菜一起出貨。點「看料理提案」有做法和吃法。</p></div>
+        <div id="grid2"></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="band" id="checkout" hidden style="padding-top:0">
+    <div class="wrap">
+      <span class="eyebrow">最後一步</span><h2>確認年菜訂單</h2>
+      <div class="chk" id="chkBox"></div>
+    </div>
+  </section>
+
+  <section class="band" id="lookup" style="padding-top:0">
+    <div class="wrap">
+      <span class="eyebrow">已經訂過了？</span><h2>查詢年菜訂單</h2>
+      <p class="lead">輸入下單後拿到的 8 碼訂單編號。</p>
+      <form class="look" id="lookForm"><input id="lookCode" maxlength="8" placeholder="例如 KYA9CG9R" aria-label="訂單編號" autocomplete="off"><button class="btn" type="submit">查詢</button></form>
+      <div id="lookOut" style="margin-top:20px;max-width:560px"></div>
+    </div>
+  </section>
+</main>
+
+<footer><div class="wrap"><b>豪哥鮮遞</b><p style="margin:8px 0 0">新春年菜預購・有任何問題請在 LINE 群組詢問我們</p><p style="margin:4px 0 0"><a href="index.html">回到豪哥鮮遞首頁</a></p></div></footer>
+<div class="cart" id="cart"><span id="cartTxt"></span><a class="btn red" href="#checkout">確認訂單</a></div>
+<div class="toast" id="toast" role="status"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.js"></script>
+<div class="md" id="md" role="dialog" aria-modal="true" aria-label="料理提案"><div class="mdp" id="mdp"></div></div>
+<script src="config.js"></script>
+<script src="icons.js"></script>
+<script src="ny/home/data.js"></script>
+<script>
+{
+const $ = s => document.querySelector(s);
+const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const money = n => '$' + Math.round(Number(n) || 0).toLocaleString('en-US');
+const WD = '日一二三四五六';
+const fmtD = d => { if (!d) return ''; const t = new Date(String(d).slice(0,10) + 'T00:00:00'); return (t.getMonth()+1) + '/' + t.getDate() + '（' + WD[t.getDay()] + '）'; };
+const ls = { get(k){ try { return JSON.parse(localStorage.getItem(k)); } catch(e){ return null; } }, set(k,v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch(e){} } };
+const C = window.HAOGE_CONFIG || {};
+const live = !!(window.supabase && C.supabaseUrl && C.supabaseKey && !/YOUR/.test(C.supabaseUrl + C.supabaseKey));
+let sb = null; try { if (live) sb = window.supabase.createClient(C.supabaseUrl, C.supabaseKey, { auth: { persistSession: false } }); } catch (e) {}
+
+/* ---------- 匿名數據蒐集：只記錄行為，不記錄姓名電話地址 ---------- */
+const ss = { get(k){ try { return sessionStorage.getItem(k); } catch(e){ return null; } }, set(k,v){ try { sessionStorage.setItem(k, v); } catch(e){} } };
+const SID = ss.get('hg-sid') || (() => { const v = Array.from(crypto.getRandomValues(new Uint8Array(10)), b => (b % 36).toString(36)).join(''); ss.set('hg-sid', v); return v; })();
+const SRC = (() => { const u = new URLSearchParams(location.search), v = (u.get('src') || u.get('utm_source') || '').toLowerCase().replace(/[^a-z0-9_-]/g, '').slice(0, 30); if (v) ss.set('hg-src', v); return v || ss.get('hg-src') || ''; })();
+const seen = new Set();
+function track(ev, item = '', qty = 0, once = false) {
+  if (once) { const k = ev + '|' + item; if (seen.has(k)) return; seen.add(k); }
+  if (!sb) return; try { sb.rpc('ny_track', { p_session: SID, p_event: ev, p_item: String(item).slice(0, 40), p_qty: qty, p_source: SRC, p_page: 'newyear' }).then(() => {}, () => {}); } catch (e) {}
+
+document.addEventListener('click', e => {
+  const el = e.target.closest('a, button, [data-track]'); if (!el) return;
+  const label = (el.dataset.track || el.getAttribute('aria-label') || el.textContent || '').trim().replace(/\s+/g, ' ').slice(0, 30);
+  if (label) track('click', label);
+}, true);
+}
+let D = null, cart = ls.get('hg-ny-cart') || {}, filter = 'all', sending = false;
+
+const USES = [['all','全部年菜','14 道一次看'],['cold','開胃冷盤','冰涼上桌、配酒宴客'],['soup','圍爐湯品','加熱即是一鍋好湯'],['main','年菜主菜','年夜飯的大菜'],['gift','適合送禮','體面的伴手禮']];
+function demo() {
+  const P = [['wuwei-mushroom','五味海香菇','300克',200,'cold','酸甜微辣的五味醬，冰涼直接上桌就是開胃前菜。',['開胃','下酒']],['thai-mushroom','泰式海香菇','300克',200,'cold','酸辣泰式風味，配酒、配飯都適合。',['開胃','下酒']],['basil-mushroom','塔香海香菇','300克',200,'cold','九層塔香氣十足，熱炒風味的下酒菜。',['下酒']],['wuwei-scallop','五味帆立貝','300克',300,'cold','帆立貝拌五味醬，宴客冷盤的體面選擇。',['宴客','送禮']],['wuwei-whelk','五味鳳螺','300克',300,'cold','鳳螺口感Q彈，五味醬酸甜帶辣。',['下酒']],['spicy-abalone','辣味鮑魚燒','300克',350,'cold','整顆鮑魚辣燒入味，年菜桌上的亮點。',['宴客','送禮']],['drunken-shrimp','花雕醉蝦','450克',350,'cold','花雕酒香搭紅棗、枸杞，冰鎮後風味最好。',['宴客','送禮']],['octopus-garlic-soup','石巨螺肉蒜','1500克',360,'soup','澎湖風味螺肉蒜，加熱就是年夜飯的一鍋好湯。',['圍爐']],['tripe-soup','豬肚四寶湯','1500克',360,'soup','大份量湯品，加熱就能全家分享。',['圍爐']],['herbal-heart-soup','藥膳豬心湯','1500克',360,'soup','藥膳湯品，冬天圍爐剛剛好。',['圍爐']],['shrimp-thick-soup','蝦仁海鮮羹','1050克',300,'soup','料多實在的海鮮羹，加熱即可上桌。',['圍爐']],['pork-knuckle','筍香封元蹄','1400克',600,'main','封肉元蹄佐筍絲，年夜飯的經典大菜。',['年菜','送禮']],['octopus-braised-pork','石巨蒜滷肉','600克',450,'main','澎湖石巨與五花肉一起滷，鹹香下飯。',['年菜']],['sakura-rice','櫻花蝦米糕','1550克',480,'main','櫻花蝦米糕，退冰後完全加熱即可享用。',['年菜','送禮']]];
+  return { title: '新春年菜預購', order_deadline: '2027-01-05', ship_from: '2027-01-12', notice: '預購日期與出貨日如有調整，會在 LINE 群組另行通知。', accepting: true,
+    products: P.map(([slug,name,weight,price,category,blurb,tags]) => ({ id: slug, slug, name, weight, price, category, blurb, tags })), groups: [{ id: 'g1', name: '竹北＋桃園團' }, { id: 'g2', name: '本舖' }],
+    standing: [['花枝丸',300],['花枝排',300],['花枝春捲',170],['花枝油條',250],['花枝蝦餅',250],['花枝蝦漿',110],['花枝漿',110],['飛魚卵墨魚漿',110],['澎湖手工魚粿',100],['手工黑輪',100],['狗母魚丸',100],['飛魚卵香腸',220],['墨魚香腸',220]].map(([name,price],i) => ({ id: 'st' + i, name, spec: '', price, icon: 'fish', description: '' })) };
+}
+
+/* 梅花瓣 */
+(function () { const box = $('#petals'); let h = ''; for (let i = 0; i < 14; i++) { const s = 10 + (i * 7) % 12, x = (i % 2 ? -1 : 1) * (40 + (i * 37) % 120), d = 12 + (i * 5) % 10, dl = -((i * 2.7) % 18), left = (i * 71) % 100; h += `<span class="pt" style="left:${left}%;--s:${s}px;--x:${x}px;--d:${d}s;--dl:${dl}s"><svg viewBox="0 0 20 20"><path d="M10 1c3 3 4 6 0 9-4-3-3-6 0-9z M10 10c4-1 7 0 8 4-4 1-7 0-8-4z M10 10c-4-1-7 0-8 4 4 1 7 0 8-4z M10 10c2 3 1 6-3 7 0-3 1-6 3-7z M10 10c-2 3-1 6 3 7 0-3-1-6-3-7z" fill="${i % 3 ? '#f6d5d0' : '#f5f2ec'}" opacity=".9"/><circle cx="10" cy="10" r="1.6" fill="#c8372d"/></svg></span>`; } box.innerHTML = h; })();
+
+const itemOf = id => (D.products || []).find(p => p.id === id) || (D.standing || []).find(p => p.id === id);
+const unitOf = p => p.weight || p.spec || '';
+const lines = () => Object.entries(cart).map(([id,q]) => ({ p: itemOf(id), q })).filter(l => l.p && l.q > 0);
+const total = () => lines().reduce((s,l) => s + l.p.price * l.q, 0);
+const saveCart = () => ls.set('hg-ny-cart', cart);
+
+function renderUses() {
+  $('#uses').innerHTML = USES.map(([k,t,s]) => `<button class="use${filter === k ? ' on' : ''}" data-f="${k}"><b>${t}</b><span>${s}</span></button>`).join('');
+}
+/* ---------- 澎湖家常菜單（常備加購） ---------- */
+const HOME = window.MENU || [];
+const VAR = { jiang: ['花枝蝦漿', '花枝漿', '飛魚卵墨魚漿'] };
+const CTRY = { it: '義大利', fr: '法國', es: '西班牙', gr: '希臘', us: '美國', se: '瑞典', mx: '墨西哥', jp: '日本' };
+const stByName = n => (D.standing || []).find(x => x.name === n);
+const dishImg = (it, d, k) => `ny/home/dish/${d.img || (it.id + '-' + (k + 1))}.jpg`;
+const HERO = { goumu: 'goumu-west' };
+const heroImg = it => { if (HERO[it.id]) return `ny/home/dish/${HERO[it.id]}.jpg`; const i = (it.dishes || []).findIndex(d => d.img); const k = i < 0 ? 0 : i; return it.dishes && it.dishes[k] ? dishImg(it, it.dishes[k], k) : `ny/home/prod/${it.id}.jpg`; };
+function stepHTML(st, can, sm) {
+  if (!st) return '<span class="small">LINE 群組 +1 預訂</span>';
+  if (!can) return '<span class="small">預購已截止</span>';
+  const q = cart[st.id] || 0;
+  return `<div class="step${sm ? ' sm' : ''}" data-sid="${esc(st.id)}"><button type="button" data-q="-1" aria-label="減少 ${esc(st.name)}">−</button><b>${q}</b><button type="button" data-q="1" aria-label="增加 ${esc(st.name)}">+</button></div>`;
+}
+function renderHome(can) {
+  const box = $('#grid2'); if (!HOME.length) { $('#stBox').hidden = true; return; }
+  box.innerHTML = HOME.map(g => `<div class="hgrp"><h3>${esc(g.group)}</h3><span>${esc(g.en || '')}</span></div><div class="grid">${g.items.map(it => {
+    const names = VAR[it.id] || [it.name], sts = names.map(stByName), main = sts[0];
+    const price = main ? main.price : Number(it.price), on = sts.some(x => x && cart[x.id]);
+    const body = VAR[it.id]
+      ? `<div class="vars">${names.map((n, i) => `<div class="vr"><span>${esc(n)}</span>${stepHTML(sts[i], can, true)}</div>`).join('')}</div>`
+      : '';
+    return `<article class="card${on ? ' on' : ''}" data-id="${esc(main ? main.id : 'h-' + it.id)}">
+    <div class="ph" data-a="${esc(heroImg(it))}" data-alab="看料理"><img class="ill" src="${esc(heroImg(it))}" alt="${esc(it.name)}料理提案" loading="lazy"><img class="real" src="ny/home/prod/${esc(it.id)}.jpg" alt="${esc(it.name)}產品照" loading="lazy"><span class="mode"><span class="a">料理提案</span><span class="b">產品照</span></span><button type="button" class="thumb" data-flip aria-label="切換${esc(it.name)}的料理照和產品照"><img src="ny/home/prod/${esc(it.id)}.jpg" alt="" loading="lazy"><span>看實品</span></button><span class="wt">${esc(it.qty)}</span>${it.rec ? '<span class="rec">闆娘推薦</span>' : ''}</div>
+    <div class="cb"><h3>${esc(it.name)}</h3><p>${esc(it.sub || (it.dishes || []).map(d => d.name).slice(0, 3).join('・'))}</p>
+    <button type="button" class="recipe" data-recipe="${esc(it.id)}">看料理提案 →</button>${body}
+    <div class="cf"><span class="price">${money(price)}${VAR[it.id] ? '<small style="font-size:13px;font-weight:400"> ／條</small>' : ''}</span>${VAR[it.id] ? '' : stepHTML(main, can)}</div></div></article>`; }).join('')}</div>`).join('');
+}
+function openRecipe(id) {
+  let it = null; HOME.forEach(g => g.items.forEach(x => { if (x.id === id) it = x; })); if (!it) return;
+  const li = a => (a || []).map(x => `<li>${esc(x)}</li>`).join('');
+  $('#mdp').innerHTML = `<div class="mdh"><img src="${esc(heroImg(it))}" alt="${esc(it.name)}料理提案"><button class="x" type="button" data-close aria-label="關閉">×</button></div>
+  <div class="mdb"><h2>${esc(it.name)}</h2><p class="meta">${esc(it.qty)}・${money((stByName((VAR[it.id] || [it.name])[0]) || {}).price || Number(it.price))}${it.sub ? '・' + esc(it.sub) : ''}</p>
+  ${it.intro ? `<p>${esc(it.intro)}</p>` : ''}
+  ${it.guide ? `<h4 style="margin:16px 0 0">怎麼煮最好吃</h4><table class="gt"><tr><th>方式</th><th>怎麼做</th><th>口感</th></tr>${it.guide.map(r => `<tr><td>${esc(r[0])}</td><td>${esc(r[1])}</td><td>${esc(r[2])}</td></tr>`).join('')}</table><p class="small">時間與溫度為一般參考，依火力與鍋具略作調整。</p>` : ''}
+  ${(it.dishes || []).map((d, k) => `<div class="dish"><img src="${esc(dishImg(it, d, k))}" alt="${esc(d.name)}料理示意圖" loading="lazy" onerror="this.remove()">
+    <div class="dt"><b>${esc(d.tag)}</b>${d.country && CTRY[d.country] ? esc(CTRY[d.country]) + '・' : ''}主要烹調 ${esc(d.method || '')}</div><h3>${esc(d.name)}</h3><p style="margin:4px 0 0">${esc(d.desc || '')}</p>
+    <div class="two"><div><h4>材料</h4><ul>${li(d.ing)}</ul></div><div><h4>做法</h4><ol>${li(d.steps)}</ol></div></div></div>`).join('')}
+  ${it.ideas ? `<div class="dish ideas"><h3>更多吃法</h3>${it.ideas.map(x => `<h4>${esc(x.name)}${x.country && CTRY[x.country] ? '（' + esc(CTRY[x.country]) + '）' : ''}</h4><p>${esc(x.how)}</p>`).join('')}</div>` : ''}
+  <p class="small" style="margin-top:22px">料理照片為示意圖。</p></div>`;
+  $('#md').classList.add('open'); document.body.style.overflow = 'hidden'; $('#mdp').scrollTop = 0; $('#md').scrollTop = 0;
+}
+function closeRecipe() { $('#md').classList.remove('open'); document.body.style.overflow = ''; }
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeRecipe(); });
+document.addEventListener('click', e => { if (e.target.id === 'md' || e.target.closest('[data-close]')) closeRecipe(); });
+
+function renderGrid() {
+  const P = (D.products || []).filter(p => filter === 'all' || (filter === 'gift' ? (p.tags || []).includes('送禮') : p.category === filter));
+  const can = D.accepting;
+  $('#grid').innerHTML = P.length ? P.map(p => { const q = cart[p.id] || 0; return `<article class="card${q ? ' on' : ''}" data-id="${esc(p.id)}" data-slug="${esc(p.slug)}">
+    <div class="ph"><img class="ill" src="ny/ill/${esc(p.slug)}.svg" alt="${esc(p.name)}加熱後示意圖" loading="lazy"><img class="real" src="ny/${esc(p.slug)}.jpg" alt="${esc(p.name)}實品照片" loading="lazy"><span class="mode"><span class="a">加熱後示意</span><span class="b">實品包裝</span></span><button type="button" class="thumb" data-flip aria-label="切換${esc(p.name)}的示意圖和實品照片"><img src="ny/${esc(p.slug)}.jpg" alt="" loading="lazy"><span>看實品</span></button><span class="wt">${esc(p.weight)}</span>${(p.tags || []).includes('送禮') ? '<span class="gift">適合送禮</span>' : ''}</div>
+    <div class="cb"><h3>${esc(p.name)}</h3><p>${esc(p.blurb)}</p><div class="tags">${(p.tags || []).filter(t => t !== '送禮').map(t => `<i>${esc(t)}</i>`).join('')}</div>
+    <div class="cf"><span class="price">${money(p.price)}</span>${can ? `<div class="step"><button type="button" data-q="-1" aria-label="減少 ${esc(p.name)}">−</button><b>${q}</b><button type="button" data-q="1" aria-label="增加 ${esc(p.name)}">+</button></div>` : '<span class="small">預購已截止</span>'}</div></div></article>`; }).join('') : '<p class="empty">這個分類目前沒有品項</p>';
+  renderHome(can);
+  const io = 'IntersectionObserver' in window ? new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), { threshold: .12 }) : null;
+  document.querySelectorAll('.card').forEach((c, i) => { c.style.transitionDelay = (i % 3) * 80 + 'ms'; io ? io.observe(c) : c.classList.add('in'); });
+}
+function setQty(id, d) {
+  if (d > 0) { const it = itemOf(id); if (it) track('add_to_cart', it.name, 1); }
+  let q = Math.max(0, Math.min(50, (cart[id] || 0) + d)); if (q) cart[id] = q; else delete cart[id]; saveCart();
+  document.querySelectorAll(`.step[data-sid="${CSS.escape(id)}"] b`).forEach(b => { b.textContent = q; });
+  const c = document.querySelector(`#grid .card[data-id="${CSS.escape(id)}"]`); if (c) { c.classList.toggle('on', q > 0); c.querySelector('.step b').textContent = q; }
+  document.querySelectorAll('#grid2 .card').forEach(k => k.classList.toggle('on', [...k.querySelectorAll('.step[data-sid]')].some(x => cart[x.dataset.sid])));
+  renderCart();
+}
+function renderCart() {
+  const L = lines(), n = L.reduce((s,l) => s + l.q, 0);
+  $('#cart').classList.toggle('show', n > 0 && D.accepting && !$('#checkout').dataset.done);
+  $('#cartTxt').innerHTML = n ? `已選 ${L.length} 項・${n} 份<br><b>${money(total())}</b>` : '';
+  const sec = $('#checkout'); if (sec.dataset.done) return;
+  if (!n) { sec.hidden = true; return; }
+  sec.hidden = false; if (!$('#fName')) renderForm();
+  $('#sumBox').innerHTML = `<ul class="sum">${L.map(l => `<li><span>${esc(l.p.name)}${unitOf(l.p) ? '（' + esc(unitOf(l.p)) + '）' : ''} × ${l.q}</span><span>${money(l.p.price * l.q)}</span></li>`).join('')}</ul><div class="total"><span>合計</span><span>${money(total())}</span></div>`;
+}
+function renderForm() {
+  let me = ls.get('hg-ny-me') || {}; if (!me.t || Date.now() - me.t > 30 * 864e5) me = {};
+  $('#chkBox').innerHTML = `<div class="panel"><h3>你的年菜</h3><div id="sumBox"></div><p class="small" style="margin:14px 0 0">${fmtD(D.ship_from)} 起陸續出貨。送出後我們會再與你確認訂單細節。</p></div>
+  <form class="panel" id="f" novalidate><h3>訂購人資料</h3>
+   <div class="two"><label class="fld"><span>姓名</span><input id="fName" maxlength="30" autocomplete="name" value="${esc(me.name || '')}"></label><label class="fld"><span>手機</span><input id="fPhone" inputmode="tel" autocomplete="tel" maxlength="15" value="${esc(me.phone || '')}" placeholder="0912345678"></label></div>
+   <div class="two"><label class="fld"><span>LINE 暱稱（選填）</span><input id="fLine" maxlength="40" value="${esc(me.line || '')}"></label><label class="fld"><span>所在的 LINE 群組（選填）</span><select id="fGroup"><option value="">不確定／沒有</option>${(D.groups || []).map(g => `<option value="${esc(g.id)}"${me.group === g.id ? ' selected' : ''}>${esc(g.name)}</option>`).join('')}</select></label></div>
+   <div class="fld"><span>取貨方式</span><div class="seg"><label><input type="radio" name="m" value="pickup" ${me.method !== 'delivery' ? 'checked' : ''}>到店自取</label><label><input type="radio" name="m" value="delivery" ${me.method === 'delivery' ? 'checked' : ''}>宅配</label></div></div>
+   <label class="fld" id="addrBox" ${me.method === 'delivery' ? '' : 'hidden'}><span>宅配地址</span><input id="fAddr" maxlength="150" autocomplete="street-address" value="${esc(me.addr || '')}"></label>
+   <label class="fld"><span>希望取貨／到貨日（選填，${fmtD(D.ship_from)} 之後）</span><input type="date" id="fDate" min="${esc(D.ship_from)}"></label>
+   <label class="fld"><span>備註（選填）</span><textarea id="fNote" maxlength="300" placeholder="例如：要送禮、希望分開包裝"></textarea></label>
+   <details class="small" style="margin:4px 0 8px"><summary style="cursor:pointer">個人資料蒐集告知（點開閱讀）</summary><p style="margin:8px 0 0">蒐集者：豪哥鮮遞。目的：處理本次年菜訂單的聯絡、出貨與售後服務。項目：姓名、手機、LINE 名稱、地址、備註。期間：至 2027/3/31 止，之後刪除電話、地址等可識別資料，只保留品項與金額做統計。對象與地區：僅豪哥鮮遞人員在台灣使用，不提供給第三方（宅配時提供收件資料給貨運業者）。你可以隨時在 LINE 群組請我們查詢、更正或刪除你的資料；不提供資料將無法完成訂購。另外，網站會匿名記錄瀏覽與點擊（例如看了哪些菜、從哪個連結進來），不含姓名、電話、地址，只用來改善菜單。</p></details>
+   <label class="ck small" style="display:flex;gap:8px;align-items:flex-start"><input type="checkbox" id="fAgree" style="margin-top:3px">我已閱讀個人資料蒐集告知，同意豪哥鮮遞為處理本次訂單使用以上資料。</label>
+   <p class="err" id="fErr"></p>
+   <button class="btn red" style="width:100%" type="submit" id="fBtn">送出年菜訂單</button></form>`;
+  $('#f').addEventListener('submit', submit);
+  $('#f').addEventListener('focusin', () => track('begin_checkout', '', 0, true));
+  $('#f').addEventListener('change', e => { if (e.target.name === 'm') $('#addrBox').hidden = e.target.value !== 'delivery'; });
+}
+const ERR = { CLOSED: '年菜預購已經截止了，謝謝你的支持！', BAD_NAME: '請填寫姓名', BAD_PHONE: '請填寫正確的手機號碼', BAD_ADDRESS: '選擇宅配請填寫完整地址', BAD_DATE: '希望日期要在出貨日之後', NO_ITEMS: '還沒有選任何年菜', BAD_ITEM: '菜單剛剛有更新，請重新整理頁面', BAD_QTY: '數量不正確', TOO_MANY: '這支手機今天已經下過 3 筆訂單了，要加訂請在 LINE 群組告訴我們', BUSY: '現在下單的人比較多，請過幾分鐘再試一次', AGREE: '請先勾選同意個人資料蒐集告知', NEED_NY: '常備菜單是跟年菜一起加購的，請至少選一道年菜；只想買常備品可以到首頁每週訂購' };
+const errText = m => { for (const k in ERR) if (String(m).includes(k)) return ERR[k]; return '送出失敗，請稍後再試，或在 LINE 群組告訴我們'; };
+async function submit(e) {
+  e.preventDefault(); if (sending) return;
+  const err = $('#fErr'); err.textContent = '';
+  const method = (document.querySelector('input[name=m]:checked') || {}).value || 'pickup';
+  const a = { p_name: $('#fName').value.trim(), p_phone: $('#fPhone').value.trim(), p_method: method, p_items: lines().map(l => ({ id: l.p.id, qty: l.q })),
+    p_address: method === 'delivery' ? $('#fAddr').value.trim() : '', p_want_date: $('#fDate').value || null, p_note: $('#fNote').value.trim(), p_line_name: $('#fLine').value.trim(), p_group: $('#fGroup').value || null };
+  if (!a.p_name) return err.textContent = ERR.BAD_NAME;
+  if (!/^\+?[0-9]{8,12}$/.test(a.p_phone.replace(/[^0-9+]/g, ''))) return err.textContent = ERR.BAD_PHONE;
+  if (!$('#fAgree').checked) return err.textContent = ERR.AGREE;
+  if (method === 'delivery' && a.p_address.length < 6) return err.textContent = ERR.BAD_ADDRESS;
+  if (!a.p_items.length) return err.textContent = ERR.NO_ITEMS;
+  if (!lines().some(l => (D.products || []).includes(l.p))) return err.textContent = ERR.NEED_NY;
+  sending = true; $('#fBtn').disabled = true; $('#fBtn').textContent = '送出中…';
+  let res = null, msg = '';
+  if (sb) { const { data, error } = await sb.rpc('place_ny_order', a); if (error) msg = error.message; else res = data; }
+  else res = { code: 'DEMO' + Math.random().toString(36).slice(2,6).toUpperCase(), name: a.p_name, method, status: 'new', total: total(), paid_last5: '', pay: { bank: '範例銀行（000）竹北分行', account: '000123456789', holder: '豪哥鮮遞', note: '請在 3 天內轉帳，轉帳後回到這頁填寫帳號後五碼。' }, lines: lines().map(l => ({ name: l.p.name, weight: l.p.weight, price: l.p.price, qty: l.q })) };
+  sending = false; $('#fBtn').disabled = false; $('#fBtn').textContent = '送出年菜訂單';
+  if (!res) { err.textContent = errText(msg); return; }
+  ls.set('hg-ny-me', { t: Date.now(), name: a.p_name, phone: a.p_phone, line: a.p_line_name, group: a.p_group, method, addr: a.p_address });
+  track('purchase', res.code);
+  ls.set('hg-ny-last', res.code);
+  cart = {}; saveCart(); const sec = $('#checkout'); sec.dataset.done = '1';
+  $('#chkBox').innerHTML = `<div class="panel receipt" style="grid-column:1/-1;max-width:620px;margin:auto;width:100%">${receipt(res, true)}</div>`;
+  renderCart(); renderGrid(); sec.scrollIntoView({ behavior: 'smooth' });
+}
+const ST = { new: '已收到訂單', confirmed: '已確認', paid: '已付款', shipped: '已出貨', cancelled: '已取消' };
+function receipt(o, fresh) {
+  return `<h3>${fresh ? '年菜訂單已送出，謝謝你！' : esc(ST[o.status] || '')}</h3><p class="small" style="margin:6px 0 0">訂單編號（請截圖保存）</p><div class="code">${esc(o.code)}</div>
+  <p class="small" style="margin:0">${esc(o.name)}・${o.method === 'delivery' ? '宅配' : '到店自取'}${o.want_date ? '・希望 ' + esc(fmtD(o.want_date)) : ''}</p>
+  <ul class="sum">${(o.lines || []).map(l => `<li><span>${esc(l.name)}（${esc(l.weight)}）× ${l.qty}</span><span>${money(l.price * l.qty)}</span></li>`).join('')}</ul>
+  <div class="total"><span>合計</span><span>${money(o.total)}</span></div>${payBox(o)}${fresh ? '<p class="small" style="margin-top:14px">我們會再透過 LINE 或電話跟你確認訂單細節。</p>' : ''}`;
+}
+function payBox(o) {
+  if (!o.pay || o.status === 'cancelled') return '';
+  if (o.status === 'paid' || o.status === 'shipped') return '<p class="paid">已確認收款，謝謝！</p>';
+  const P = o.pay;
+  return `<div class="pay"><h4>付款方式：銀行轉帳</h4>
+   <dl><dt>銀行</dt><dd>${esc(P.bank)}</dd><dt>帳號</dt><dd><b class="acct">${esc(P.account)}</b> <button type="button" class="mini" data-copy="${esc(P.account)}">複製</button></dd><dt>戶名</dt><dd>${esc(P.holder)}</dd><dt>金額</dt><dd><b>${money(o.total)}</b></dd></dl>
+   ${o.method === 'pickup' ? '<p class="small">到店自取的客人，也可以取貨時現場付款。</p>' : ''}
+   ${o.paid_last5 ? `<p class="paid">已回報轉帳，帳號後五碼 ${esc(o.paid_last5)}，店家核對後會更新狀態。</p>` : `<p class="small">${esc(P.note || '')}</p>
+   <form class="payf" data-code="${esc(o.code)}"><input name="tail" inputmode="numeric" maxlength="3" placeholder="訂購手機末 3 碼" aria-label="訂購手機末 3 碼" required><input name="last5" inputmode="numeric" maxlength="5" placeholder="轉帳帳號後 5 碼" aria-label="轉帳帳號後 5 碼" required><button class="btn red" type="submit">回報已轉帳</button></form><p class="err payerr"></p>`}</div>`;
+}
+function tick() {
+  const end = new Date(D.order_deadline + 'T23:59:59+08:00'), ms = end - new Date();
+  $('#fDead').textContent = fmtD(D.order_deadline); $('#fShip').textContent = fmtD(D.ship_from).replace(/（.）/, '') + ' 起';
+  $('#fLeft').textContent = !D.accepting || ms <= 0 ? '已截止' : ms > 864e5 ? `${Math.ceil(ms / 864e5)} 天` : `${Math.floor(ms / 36e5)} 小時`;
+}
+async function load() {
+  if (sb) { const { data, error } = await sb.rpc('get_newyear'); if (error || !data) { console.error('get_newyear', error); $('#grid').innerHTML = '<p class="empty">暫時讀不到年菜菜單，請稍後重新整理。</p>'; return; } D = data; }
+  else { D = demo(); $('#preview').textContent = '預覽模式：尚未連上資料庫，送出的訂單不會被保存。'; }
+  if (D.notice) { $('#notice').hidden = false; $('#notice').textContent = D.notice; }
+  for (const id in cart) if (!itemOf(id)) delete cart[id];
+  renderUses(); renderGrid(); renderCart(); tick();
+  track('page_view', location.hash.replace('#', '').slice(0, 30));
+  if ('IntersectionObserver' in window) new IntersectionObserver(es => es.forEach(x => $('#cart').classList.toggle('away', x.isIntersecting)), { threshold: 0 }).observe($('#checkout'));
+}
+document.addEventListener('click', e => {
+  const fl = e.target.closest('[data-flip]'); if (fl) { { const c = fl.closest('.card'), n = c && c.querySelector('h3'); if (n) track('view_item', n.textContent, 0, true); } const ph = fl.closest('.ph'), on = ph.classList.toggle('show'); fl.querySelector('img').src = on ? (ph.dataset.a || 'ny/ill/' + ph.closest('.card').dataset.slug + '.svg') : ph.querySelector('.real').src; fl.querySelector('span').textContent = on ? (ph.dataset.alab || '看示意') : '看實品'; return; }
+  const rc = e.target.closest('[data-recipe]'); if (rc) { const h = HOME.flatMap(g => g.items).find(x => x.id === rc.dataset.recipe); if (h) track('view_item', h.name, 0, true); openRecipe(rc.dataset.recipe); return; }
+  const q = e.target.closest('[data-q]'); if (q) { const sd = q.closest('[data-sid]'); setQty(sd ? sd.dataset.sid : q.closest('.card').dataset.id, +q.dataset.q); return; }
+  const f = e.target.closest('[data-f]'); if (f) { track('category_select', f.dataset.f, 0, true); filter = f.dataset.f; renderUses(); renderGrid(); }
+});
+document.addEventListener('submit', async e => {
+  const f = e.target.closest('.payf'); if (!f) return; e.preventDefault();
+  const box = f.closest('.receipt, .panel') || f.parentElement, er = f.parentElement.querySelector('.payerr');
+  const tail = f.tail.value.trim(), last5 = f.last5.value.trim();
+  if (!/^\d{3}$/.test(tail)) return er.textContent = '請輸入訂購手機的末 3 碼';
+  if (!/^\d{5}$/.test(last5)) return er.textContent = '請輸入轉帳帳號的後 5 碼（5 個數字）';
+  let o = null, msg = '';
+  if (sb) { const { data, error } = await sb.rpc('ny_report_payment', { p_code: f.dataset.code, p_phone_tail: tail, p_last5: last5 }); if (error) msg = error.message; else o = data; }
+  else o = { code: f.dataset.code, name: '預覽', method: 'pickup', status: 'new', total: 0, lines: [], paid_last5: last5, pay: { bank: '範例銀行', account: '000123456789', holder: '豪哥鮮遞' } };
+  if (!o) return er.textContent = /NOT_FOUND/.test(msg) ? '手機末 3 碼對不上這筆訂單' : /CLOSED/.test(msg) ? '這筆訂單已經結束，請在 LINE 群組聯絡我們' : '回報失敗，請稍後再試';
+  track('click', '回報已轉帳');
+  const holder = f.closest('.pay'); holder.outerHTML = payBox(o);
+});
+document.addEventListener('click', e => { const c = e.target.closest('[data-copy]'); if (!c) return; try { navigator.clipboard.writeText(c.dataset.copy); c.textContent = '已複製'; } catch (x) {} });
+$('#lookForm').addEventListener('submit', async e => {
+  e.preventDefault(); const code = $('#lookCode').value.trim().toUpperCase(), out = $('#lookOut');
+  if (code.length < 6) { out.innerHTML = '<p class="err">請輸入完整的訂單編號</p>'; return; }
+  out.innerHTML = '<p class="small">查詢中…</p>'; let o = null;
+  if (sb) { const { data } = await sb.rpc('get_ny_order', { p_code: code }); o = data; }
+  out.innerHTML = o ? `<div class="panel receipt">${receipt(o, false)}</div>` : '<p class="err">查不到這個訂單編號，請確認後再試。</p>';
+});
+const last = ls.get('hg-ny-last'); if (last) $('#lookCode').value = last;
+setInterval(() => D && tick(), 60000);
+load();
+}
+</script>
+</body></html>
