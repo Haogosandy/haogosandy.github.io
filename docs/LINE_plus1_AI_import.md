@@ -14,7 +14,7 @@
 ## 部署（三步，約 10 分鐘）
 1. **資料庫**：Supabase → SQL Editor → 貼上 `lineimport.sql` → Run。
 2. **Edge Function**：Supabase → Edge Functions → Deploy a new function → Via Editor →
-   名稱填 `line-parse` → 把 `supabase/functions/line-parse/index.ts` 整份貼上 → Deploy。
+   名稱可以自訂（目前是 `clever-api`，後台已經對應好） → 把 `supabase/functions/line-parse/index.ts` 整份貼上 → Deploy。
 3. **API key**：Edge Functions → Secrets → 新增 `ANTHROPIC_API_KEY`（到 console.anthropic.com 申請）。
    金鑰只放這裡，**不要貼到聊天室、不要放進程式碼或 GitHub**。
    選填 `LLM_MODEL`，預設 `claude-haiku-5-5`（便宜、快）。

@@ -1135,7 +1135,7 @@ async function liRun() {
   try {
     if (sb) {
       const { data: s } = await sb.auth.getSession();
-      const r = await fetch(C.supabaseUrl.replace(/\/$/, '') + '/functions/v1/line-parse', { method: 'POST', headers: { 'Content-Type': 'application/json', apikey: C.supabaseKey, Authorization: 'Bearer ' + (s.session ? s.session.access_token : '') }, body: JSON.stringify({ week_id: LI.wid, group_id: LI.gid || null, staff_names: staff, messages: LI.msgs }) });
+      const r = await fetch(C.supabaseUrl.replace(/\/$/, '') + '/functions/v1/' + (C.lineParseFn || 'clever-api'), { method: 'POST', headers: { 'Content-Type': 'application/json', apikey: C.supabaseKey, Authorization: 'Bearer ' + (s.session ? s.session.access_token : '') }, body: JSON.stringify({ week_id: LI.wid, group_id: LI.gid || null, staff_names: staff, messages: LI.msgs }) });
       const j = await r.json().catch(() => ({}));
       if (!r.ok) throw new Error({ TOO_MANY: '解析太頻繁，請等一分鐘再試', NOT_ADMIN: '只有管理員可以使用', NO_API_KEY: 'AI 金鑰還沒設定（Supabase → Edge Functions → Secrets）', LLM_BAD_FORMAT: 'AI 回傳格式不對，請再按一次' }[j.error] || ('解析失敗：' + (j.error || r.status)));
       res = j;
