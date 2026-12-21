@@ -225,7 +225,7 @@ const sb = live ? window.supabase.createClient(C.supabaseUrl, C.supabaseKey) : n
 
 /* =================== 狀態 =================== */
 const S = { weeks: [], wid: null, items: [], orders: [], customers: [], cstats: {}, wstats: [], gstats: [], istats: [], groups: [], catalog: [], settings: {} };
-const TABS = [['dash','總覽'],['insights','每週洞察'],['items','品項庫存'],['orders','訂單'],['settle','週二結算'],['cust','客戶'],['catalog','菜單庫'],['newyear','年貨預購'],['standing','常備菜訂單'],['ig','IG 貼文'],['social','社群入口'],['settings','設定']];
+const TABS = [['dash','總覽'],['insights','每週洞察'],['items','品項庫存'],['orders','訂單'],['settle','週二結算'],['lineimport','LINE +1 匯入'],['cust','客戶'],['catalog','菜單庫'],['newyear','年貨預購'],['standing','常備菜訂單'],['ig','IG 貼文'],['social','社群入口'],['settings','設定']];
 let tab = (() => { try { const t = ['#newyear', '#standing'].includes(location.hash) ? location.hash.slice(1) : localStorage.getItem('hg-tab'); return TABS.some(x => x[0] === t) ? t : 'dash'; } catch (e) { return 'dash'; } })();
 const lastGrp = () => { try { return localStorage.getItem('hg-last-grp') || ''; } catch (e) { return ''; } };
 const blankForm = () => ({ name: '', tail: '', source: 'line', group_id: lastGrp(), qty: {}, note: '' });
@@ -411,7 +411,7 @@ function render() {
   const v = $('#view');
   const needWeek = !['cust','catalog','settings','newyear','standing','social'].includes(tab);
   if (needWeek && !week()) { v.innerHTML = `<div class="card empty"><h2>還沒有任何場次</h2><p>按右上角「＋ 新增場次」，建立這週四的場次。常備菜單會自動帶入。</p></div>`; return; }
-  const R = { insights: vInsights, dash: vDash, items: vItems, orders: vOrders, settle: vSettle, cust: vCust, catalog: vCatalog, ig: vIG, newyear: vNewyear, standing: vStanding, social: vSocial, settings: vSettings };
+  const R = { insights: vInsights, dash: vDash, items: vItems, orders: vOrders, settle: vSettle, cust: vCust, catalog: vCatalog, ig: vIG, newyear: vNewyear, standing: vStanding, lineimport: vLineImport, social: vSocial, settings: vSettings };
   v.innerHTML = (R[tab] || vDash)();
   if (tab === 'orders') { renderForm(); renderOList(); }
   if (tab === 'ig') drawIG();
@@ -1043,6 +1043,184 @@ async function stXlsx() {
   const agg = {}; A.forEach(o => stLines(o).forEach(l => { agg[l.name] = (agg[l.name] || 0) + l.qty; })); Object.entries(agg).sort((a, b) => b[1] - a[1]).forEach(r => ps.addRow(r));
   const buf = await wb.xlsx.writeBuffer(); download(`豪哥鮮遞常備菜訂單_${iso(new Date())}.xlsx`, buf, 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'); toast('已下載常備菜訂單');
 }
+
+/* ----- LINE +1 AI 匯入：貼上聊天紀錄 → AI 產生草稿 → 員工確認後才寫入 ----- */
+const LI = { wid: null, gid: '', staff: (() => { try { return localStorage.getItem('hg-li-staff') || '豪哥'; } catch (e) { return '豪哥'; } })(), text: '', msgs: [], res: null, orig: null, t0: 0, busy: false, err: '', done: null, hist: null };
+const LI_CONF = { high: ['高', '#2f7d4a'], review: ['需確認', '#b7791f'], unknown: ['看不懂', '#c8372d'] };
+const LI_ACT = { add: '新增', modify: '修改', cancel: '取消' };
+const LI_SAMPLE = `2026/12/22（二）
+09:02\t豪哥\t今天的漁貨：16斤級紅甘輪切、白鬚蝦仁 三盒一組 $400，要的 +1
+09:05\t王小美\t紅甘+1
+09:06\tAmy Lin\t花枝丸 +2包
+09:08\t陳太太\t+1
+09:10\t雅婷\t白鬚蝦仁＋1 🙏
+09:12\tAmy Lin\t花枝丸改成3包
+09:15\t阿明\t我也要
+09:20\t林姐\t紅蟳+1
+10:03\tKevin\t請問紅甘大概幾斤？
+16:20\tKevin\t白鬚蝦仁 +2`;
+// 把 LINE「傳送聊天記錄」的 .txt 或直接複製的訊息，整理成 [{t, sender, text}]
+function liParseChat(raw) {
+  const out = []; let day = '';
+  const pad = n => String(n).padStart(2, '0');
+  String(raw || '').replace(/\r/g, '').split('\n').forEach(line => {
+    const s = line.replace(/\u200b/g, '').trimEnd(); if (!s.trim()) return;
+    let m = s.match(/^\s*(\d{4})[\/.\-](\d{1,2})[\/.\-](\d{1,2})/);
+    if (m && !/\t/.test(s)) { day = `${m[1]}-${pad(m[2])}-${pad(m[3])}`; return; }
+    m = s.match(/^\s*(上午|下午|AM|PM)?\s*(\d{1,2}):(\d{2})\s*(AM|PM)?\t([^\t]+)\t(.*)$/i)
+      || s.match(/^\s*\[?(上午|下午)?\s*(\d{1,2}):(\d{2})\]?\s*(AM|PM)?\s+([^:：]{1,30})[:：]\s*(.*)$/i);
+    if (m) {
+      let h = +m[2]; const ap = (m[1] || m[4] || '').toUpperCase();
+      if ((ap === '下午' || ap === 'PM') && h < 12) h += 12; if ((ap === '上午' || ap === 'AM') && h === 12) h = 0;
+      out.push({ t: day ? `${day}T${pad(h)}:${m[3]}:00+08:00` : '', sender: m[5].trim(), text: m[6].trim() }); return;
+    }
+    m = s.match(/^\s*([^:：\t]{1,30})[:：]\s*(.+)$/);
+    if (m) { out.push({ t: '', sender: m[1].trim(), text: m[2].trim() }); return; }
+    if (out.length) out[out.length - 1].text += '\n' + s.trim(); else out.push({ t: '', sender: '', text: s.trim() });
+  });
+  return out.slice(0, 400);
+}
+// 預覽模式用的簡易解析器（沒有連資料庫時示範用；正式版由 AI 解析）
+function liDemoParse(msgs, items, custs, staff) {
+  const cn = { 一: 1, 兩: 2, 二: 2, 三: 3, 四: 4, 五: 5 };
+  const findItem = txt => items.find(i => txt.includes(i.name)) || items.find(i => [...i.name].some((ch, k) => { const w = i.name.slice(k, k + 2); return w.length === 2 && !/[\d\s]/.test(w) && txt.includes(w); }));
+  const qtyOf = txt => { const m = txt.match(/[+＋xX×]\s*(\d+)|(\d+)\s*(包|份|盒|尾|個|組)|改成\s*(\d+)/); if (m) return +(m[1] || m[2] || m[4]); const c = txt.match(/([一兩二三四五])\s*(包|份|盒|尾|個|組)/); return c ? cn[c[1]] : 1; };
+  const orders = [], skipped = []; let lastPost = null; const last = {};
+  msgs.forEach((m, i) => {
+    const isStaff = staff.some(s => norm(s) === norm(m.sender));
+    if (isStaff) { lastPost = m.text; skipped.push({ msg_index: i, source_message: m.text, sender: m.sender, reason: '店家／小編發的漁貨貼文' }); return; }
+    const t = m.text, d = { msg_index: i, line_name: m.sender, customer_id: null, action: 'add', items: [], confidence: 'high', reason: '', source_message: t, message_time: m.t };
+    if (/不要了|取消/.test(t)) { d.action = 'cancel'; const it = findItem(t); if (it) d.items = [{ week_item_id: it.id, name: it.name, qty: 0 }]; }
+    else if (/改成/.test(t)) { d.action = 'modify'; const it = findItem(t) || (last[m.sender] && items.find(x => x.id === last[m.sender])); if (it) d.items = [{ week_item_id: it.id, name: it.name, qty: qtyOf(t) }]; }
+    else if (/同上|我也要|跟.{0,3}一樣/.test(t)) { const prev = orders.filter(o => o.action === 'add').pop(); if (prev) d.items = prev.items.map(x => ({ ...x })); d.confidence = 'review'; d.reason = '「我也要」：套用前一筆訂單，請確認'; }
+    else if (/[+＋]\s*\d|[一兩二三四五]\s*(包|份|盒|尾|個|組)/.test(t)) {
+      const it = findItem(t);
+      if (it) d.items = [{ week_item_id: it.id, name: it.name, qty: qtyOf(t) }];
+      else if (/^[+＋]\s*\d+\s*$/.test(t.trim())) { const it2 = lastPost && findItem(lastPost); if (it2) d.items = [{ week_item_id: it2.id, name: it2.name, qty: qtyOf(t) }]; d.confidence = 'review'; d.reason = '只寫 +1，依上一篇漁貨貼文判斷'; }
+      else { const name = (t.match(/^([^\s+＋\d]{1,8})/) || [])[1] || '?'; d.items = [{ week_item_id: null, name, qty: qtyOf(t) }]; d.confidence = 'unknown'; d.reason = '對不到本週菜單的品項'; }
+    } else { skipped.push({ msg_index: i, source_message: t, sender: m.sender, reason: '不是訂單（閒聊或問題）' }); return; }
+    if (d.items[0] && d.items[0].week_item_id) last[m.sender] = d.items[0].week_item_id;
+    orders.push(d);
+  });
+  return { model: '預覽模式（規則解析示範）', msg_count: msgs.length, orders, skipped };
+}
+// 規則檢查（預覽和正式版都跑一次）：客人對應、截單時間、庫存 → 信心只會被調低
+function liRules(res, wk, items, custs) {
+  const down = (d, lv, why) => { if (d.confidence === 'high' || (d.confidence === 'review' && lv === 'unknown')) d.confidence = lv; if (!d.reason.includes(why)) d.reason = d.reason ? d.reason + '；' + why : why; };
+  const close = wk ? new Date(wk.close_at).getTime() : Infinity, want = {};
+  res.orders.forEach(d => {
+    const same = custs.filter(c => norm(c.line_name) === norm(d.line_name) || norm(c.name) === norm(d.line_name));
+    if (!custs.some(c => c.id === d.customer_id)) d.customer_id = same.length === 1 ? same[0].id : null;
+    if (same.length > 1) { d.customer_id = null; down(d, 'review', `同名客人有 ${same.length} 位，請用手機末三碼選`); }
+    else if (!d.customer_id) down(d, 'review', '對不到客人，請選擇或新增客人');
+    const t = new Date(d.message_time).getTime(); if (!isNaN(t) && t > close) down(d, 'review', '晚於截單時間');
+    if (d.action === 'add') d.items.forEach(x => { if (x.week_item_id) want[x.week_item_id] = (want[x.week_item_id] || 0) + x.qty; });
+  });
+  res.orders.forEach(d => d.items.forEach(x => { const it = items.find(i => i.id === x.week_item_id); if (it && it.stock != null && sold(it.id) + (want[it.id] || 0) > it.stock) down(d, 'review', `${it.name}可能超過庫存（上限 ${it.stock}）`); }));
+  res.orders.forEach(d => { d.keep = d.action !== 'cancel' || !!d.customer_id; });
+  return res;
+}
+async function liSha(s) { const b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s)); return [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, '0')).join(''); }
+async function liLoadHist() { if (sb) { try { LI.hist = await api.select('line_imports', q => q.select('*').order('created_at', { ascending: false }).limit(20)); } catch (e) { LI.hist = []; } } else LI.hist = LI.hist || []; }
+async function liRun() {
+  LI.err = ''; LI.done = null;
+  LI.msgs = liParseChat(LI.text);
+  if (!LI.msgs.length) { LI.err = '沒有讀到訊息，請貼上聊天紀錄或上傳 .txt'; return render(); }
+  const staff = LI.staff.split(/[,，、]/).map(s => s.trim()).filter(Boolean);
+  try { localStorage.setItem('hg-li-staff', LI.staff); } catch (e) {}
+  if (LI.wid !== S.wid) { S.wid = LI.wid; await loadWeek(); }
+  const custs = S.customers.filter(c => !LI.gid || c.group_id === LI.gid);
+  LI.busy = true; render(); LI.t0 = Date.now();
+  let res = null;
+  try {
+    if (sb) {
+      const { data: s } = await sb.auth.getSession();
+      const r = await fetch(C.supabaseUrl.replace(/\/$/, '') + '/functions/v1/line-parse', { method: 'POST', headers: { 'Content-Type': 'application/json', apikey: C.supabaseKey, Authorization: 'Bearer ' + (s.session ? s.session.access_token : '') }, body: JSON.stringify({ week_id: LI.wid, group_id: LI.gid || null, staff_names: staff, messages: LI.msgs }) });
+      const j = await r.json().catch(() => ({}));
+      if (!r.ok) throw new Error({ TOO_MANY: '解析太頻繁，請等一分鐘再試', NOT_ADMIN: '只有管理員可以使用', NO_API_KEY: 'AI 金鑰還沒設定（Supabase → Edge Functions → Secrets）', LLM_BAD_FORMAT: 'AI 回傳格式不對，請再按一次' }[j.error] || ('解析失敗：' + (j.error || r.status)));
+      res = j;
+    } else res = liDemoParse(LI.msgs, S.items, custs, staff);
+    res = liRules(res, week(), S.items, custs);
+    LI.res = res; LI.orig = JSON.stringify(res.orders.map(d => [d.customer_id, d.action, d.items.map(x => [x.week_item_id, x.qty])]));
+  } catch (e) { LI.err = e.message; }
+  LI.busy = false; render();
+}
+function vLineImport() {
+  if (!LI.wid || !S.weeks.some(w => w.id === LI.wid)) LI.wid = S.wid;
+  if (LI.hist === null) { liLoadHist().then(() => tab === 'lineimport' && render()); }
+  const wk = S.weeks.find(w => w.id === LI.wid), custs = S.customers.filter(c => !LI.gid || c.group_id === LI.gid), others = S.customers.filter(c => LI.gid && c.group_id !== LI.gid);
+  const R = LI.res, cnt = k => R ? R.orders.filter(d => d.confidence === k).length : 0;
+  const copt = (d, i) => `<select data-li="cust" data-i="${i}" aria-label="對應客人" style="min-width:150px"><option value="">— 選擇客人 —</option>${custs.map(c => `<option value="${esc(c.id)}"${d.customer_id === c.id ? ' selected' : ''}>${esc(c.name)}${c.phone_tail ? '・' + esc(c.phone_tail) : ''}${c.line_name && c.line_name !== c.name ? '（' + esc(c.line_name) + '）' : ''}</option>`).join('')}${others.length ? `<optgroup label="其他群組">${others.map(c => `<option value="${esc(c.id)}"${d.customer_id === c.id ? ' selected' : ''}>${esc(c.name)}${c.phone_tail ? '・' + esc(c.phone_tail) : ''}</option>`).join('')}</optgroup>` : ''}</select>`;
+  const iopt = (x, i, j) => `<span style="display:inline-flex;gap:4px;align-items:center;margin:2px 6px 2px 0"><select data-li="item" data-i="${i}" data-j="${j}" aria-label="品項" style="width:auto;min-height:36px"><option value="">${x.week_item_id ? '' : '⚠ ' + esc(x.name)}</option>${S.items.map(it => `<option value="${esc(it.id)}"${x.week_item_id === it.id ? ' selected' : ''}>${esc(it.name)}</option>`).join('')}</select><input data-li="qty" data-i="${i}" data-j="${j}" type="number" min="0" max="99" value="${x.qty}" aria-label="數量" style="width:64px!important;min-height:36px"><button class="ghost sm" data-li-act="rmitem" data-i="${i}" data-j="${j}" aria-label="移除品項">✕</button></span>`;
+  const hist = (LI.hist || []).map(h => { const acc = h.draft_count ? Math.round((1 - h.edited_count / h.draft_count) * 100) : null; return `<tr><td>${esc(new Date(h.created_at).toLocaleString('zh-TW', { month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit' }))}</td><td>${esc(grpOf(h.group_id).name)}</td><td class="num">${h.msg_count}</td><td class="num">${h.draft_count}</td><td class="num">${h.edited_count}</td><td class="num">${acc == null ? '—' : acc + '%'}</td><td class="num">${h.imported}</td><td class="num">${h.duplicates}</td><td class="num">${(h.seconds_spent / 60).toFixed(1)} 分</td></tr>`; }).join('');
+  return `<section class="card"><div class="lh"><h2>LINE +1 匯入</h2><span class="mute">AI 只產生草稿，<b>你按「確認匯入」之前不會寫進任何訂單</b>。</span></div>
+   <div class="two" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr))">
+    <label class="fld"><span>哪一週</span><select id="liW">${S.weeks.map(w => `<option value="${esc(w.id)}"${w.id === LI.wid ? ' selected' : ''}>${esc(fmtD(w.pickup_date))} 場</option>`).join('')}</select></label>
+    <label class="fld"><span>哪個群組</span><select id="liG"><option value="">（不指定）</option>${S.groups.map(g => `<option value="${esc(g.id)}"${g.id === LI.gid ? ' selected' : ''}>${esc(g.name)}</option>`).join('')}</select></label>
+    <label class="fld"><span>店家／小編的 LINE 名稱（這些人的貼文會略過）</span><input id="liS" value="${esc(LI.staff)}" placeholder="豪哥, 小編"></label></div>
+   <label class="fld"><span>貼上聊天紀錄（或上傳 LINE「傳送聊天記錄」的 .txt）</span><textarea id="liT" style="min-height:160px;font-family:ui-monospace,monospace;font-size:14px" placeholder="09:05	王小美	鯛魚+1">${esc(LI.text)}</textarea></label>
+   <div class="row"><button class="pri" data-li-act="parse" ${LI.busy ? 'disabled' : ''}>${LI.busy ? 'AI 解析中…' : 'AI 解析'}</button><label class="ghost" style="display:inline-flex;align-items:center;cursor:pointer">上傳 .txt<input type="file" id="liF" accept=".txt,text/plain" hidden></label>${!sb ? '<button class="ghost" data-li-act="sample">放入 10 則範例訊息</button>' : ''}${LI.text ? '<button class="ghost" data-li-act="clear">清除</button>' : ''}<span class="mute">${wk ? '截單：' + esc(fmtD(iso(new Date(wk.close_at)))) + ' ' + hhmm(wk.close_at) : ''}</span></div>
+   ${LI.err ? `<p style="color:#c8372d;margin:10px 0 0">${esc(LI.err)}</p>` : ''}
+   ${LI.done ? `<p style="color:#2f7d4a;margin:10px 0 0;font-weight:700">已匯入：新訂單 ${LI.done.new_orders} 筆、修改 ${LI.done.modified} 筆、取消 ${LI.done.cancelled} 筆${LI.done.duplicates ? `、重複略過 ${LI.done.duplicates} 則` : ''}。到「訂單」分頁就看得到。</p>` : ''}
+   <p class="explain">送給 AI 的只有 LINE 名稱、訊息、時間和菜單，不送電話、地址；聊天紀錄解析完不保存。</p></section>
+  ${R ? `<section class="card"><div class="lh"><h2>訂單草稿 <span class="mute">${R.msg_count} 則訊息 → ${R.orders.length} 筆草稿</span></h2><span class="tags">${Object.entries(LI_CONF).map(([k, [l, c]]) => `<i class="pill" style="background:${c}1a;color:${c}">${l} ${cnt(k)}</i>`).join('')}<span class="mute">${esc(R.model || '')}</span></span></div>
+   <div class="scroll"><table class="t"><thead><tr><th>匯入</th><th>信心</th><th>LINE 名稱</th><th>對應客人</th><th>動作</th><th>品項・數量</th><th>原始訊息</th></tr></thead><tbody>${R.orders.map((d, i) => { const [l, c] = LI_CONF[d.confidence]; return `<tr style="${d.keep ? '' : 'opacity:.45'}"><td class="c"><input type="checkbox" data-li="keep" data-i="${i}" ${d.keep ? 'checked' : ''} aria-label="匯入這筆"></td>
+     <td><i class="pill" style="background:${c}1a;color:${c};font-weight:700">${l}</i>${d.reason ? `<br><small style="color:${c}">${esc(d.reason)}</small>` : ''}</td>
+     <td>${esc(d.line_name)}<br><small class="mute">${esc(d.message_time ? hhmm(d.message_time) : '')}</small></td>
+     <td>${copt(d, i)}<br><button class="ghost sm" data-li-act="newcust" data-i="${i}" style="margin-top:4px">＋ 新增客人</button></td>
+     <td><select data-li="action" data-i="${i}" aria-label="動作" style="width:auto;min-height:36px">${Object.entries(LI_ACT).map(([k, v]) => `<option value="${k}"${d.action === k ? ' selected' : ''}>${v}</option>`).join('')}</select></td>
+     <td>${d.items.map((x, j) => iopt(x, i, j)).join('')}<button class="ghost sm" data-li-act="additem" data-i="${i}">＋ 品項</button></td>
+     <td style="max-width:260px;font-size:13px;white-space:pre-wrap">${esc(d.source_message)}</td></tr>`; }).join('') || '<tr><td colspan="7" class="empty">沒有讀到訂單</td></tr>'}</tbody></table></div>
+   ${R.skipped.length ? `<details style="margin-top:12px"><summary class="mute" style="cursor:pointer">略過的訊息 ${R.skipped.length} 則（漁貨貼文、閒聊）</summary><ul class="mute" style="font-size:14px">${R.skipped.map(s => `<li>${esc(s.sender)}：${esc(s.source_message)} <i>— ${esc(s.reason)}</i></li>`).join('')}</ul></details>` : ''}
+   <div class="row"><button class="pri" data-li-act="confirm">確認匯入勾選的 ${R.orders.filter(d => d.keep).length} 筆</button><span class="mute">黃色、紅色請先確認；同一段紀錄重複貼上不會產生重複訂單。</span></div></section>` : ''}
+  <section class="card"><div class="lh"><h2>匯入成效紀錄</h2><span class="mute">AI 準確率＝沒有被員工修改的草稿比例</span></div>
+   ${hist ? `<div class="scroll"><table class="t"><thead><tr><th>時間</th><th>群組</th><th>訊息</th><th>草稿</th><th>被修改</th><th>AI 準確率</th><th>寫入</th><th>重複略過</th><th>花費時間</th></tr></thead><tbody>${hist}</tbody></table></div>` : '<p class="mute">還沒有匯入紀錄。</p>'}</section>`;
+}
+async function liConfirm() {
+  const R = LI.res; if (!R) return;
+  const pick = R.orders.filter(d => d.keep);
+  if (!pick.length) return toast('沒有勾選任何草稿');
+  const bad = pick.find(d => !d.customer_id || (d.action !== 'cancel' && !d.items.some(x => x.week_item_id && x.qty > 0)) || d.items.some(x => !x.week_item_id));
+  if (bad) return toast(`「${bad.line_name}」那筆還沒選客人或品項，或取消勾選`);
+  const drafts = [];
+  for (const d of pick.slice().sort((a, b) => a.msg_index - b.msg_index)) drafts.push({ hash: await liSha([LI.gid, d.line_name, d.message_time, d.source_message, d.msg_index].join('|')), summary: d.source_message.slice(0, 40), customer_id: d.customer_id, action: d.action, items: d.items.filter(x => x.week_item_id).map(x => ({ week_item_id: x.week_item_id, qty: x.qty })) });
+  const now = JSON.parse(LI.orig).map((o, i) => JSON.stringify(o) !== JSON.stringify([R.orders[i].customer_id, R.orders[i].action, R.orders[i].items.map(x => [x.week_item_id, x.qty])]));
+  const stats = { msg_count: R.msg_count, draft_count: R.orders.length, edited_count: now.filter(Boolean).length, dropped_count: R.orders.filter(d => !d.keep).length, seconds_spent: Math.round((Date.now() - LI.t0) / 1000), model: R.model || '' };
+  let res;
+  if (sb) { res = await act(() => api.rpc('confirm_line_import', { p_week: LI.wid, p_group: LI.gid || null, p_drafts: drafts, p_stats: stats }), null, true); if (!res) return; }
+  else { LI.seen = LI.seen || new Set(); let n = 0, dup = 0; drafts.forEach(d => { if (LI.seen.has(d.hash)) dup++; else { LI.seen.add(d.hash); n++; } }); res = { new_orders: n, modified: 0, cancelled: 0, duplicates: dup }; LI.hist = [{ created_at: new Date().toISOString(), group_id: LI.gid, imported: n, duplicates: dup, ...stats }, ...(LI.hist || [])]; }
+  if (sb) await liLoadHist();
+  LI.done = res; LI.res = null; LI.text = ''; render(); toast('匯入完成');
+}
+document.addEventListener('click', async e => {
+  const b = e.target.closest('[data-li-act]'); if (!b) return;
+  const i = +b.dataset.i, d = LI.res && LI.res.orders[i];
+  switch (b.dataset.liAct) {
+    case 'parse': LI.text = $('#liT').value; LI.staff = $('#liS').value; liRun(); break;
+    case 'sample': LI.text = LI_SAMPLE; LI.res = null; LI.done = null; render(); break;
+    case 'clear': LI.text = ''; LI.res = null; LI.err = ''; LI.done = null; render(); break;
+    case 'additem': d.items.push({ week_item_id: '', name: '', qty: 1 }); render(); break;
+    case 'rmitem': d.items.splice(+b.dataset.j, 1); render(); break;
+    case 'confirm': liConfirm(); break;
+    case 'newcust': modal(`<h2>新增客人</h2><p class="mute">LINE 名稱：${esc(d.line_name)}</p><label class="fld"><span>姓名</span><input id="ncN" value="${esc(d.line_name)}"></label><label class="fld"><span>手機末三碼（選填，分辨同名客人用）</span><input id="ncT" inputmode="numeric" maxlength="3"></label><div class="row"><button class="pri" data-li-act="ncsave" data-i="${i}">新增</button><button class="ghost" data-act="mclose">取消</button></div>`); break;
+    case 'ncsave': { const name = $('#ncN').value.trim(), tail = $('#ncT').value.replace(/\D/g, '').slice(0, 3); if (!name) return toast('請填姓名'); const c = await act(() => api.ins('customers', { name, line_name: d.line_name, phone_tail: tail, group_id: LI.gid || null, source: 'line' }), '已新增客人', false); if (c) { if (sb) { await loadAll(); } else S.customers.push(c); const nc = S.customers.find(x => x.name === name && x.line_name === d.line_name) || c; d.customer_id = nc.id; closeModal(); render(); } break; }
+  }
+});
+document.addEventListener('change', e => {
+  const t = e.target;
+  if (t.id === 'liW') { LI.wid = t.value; LI.res = null; S.wid = t.value; loadWeek().then(render); return; }
+  if (t.id === 'liG') { LI.gid = t.value; LI.res = null; render(); return; }
+  if (t.id === 'liF') { const f = t.files[0]; if (!f) return; f.text().then(x => { LI.text = x; LI.res = null; render(); }); return; }
+  const k = t.dataset.li; if (!k || !LI.res) return;
+  const d = LI.res.orders[+t.dataset.i];
+  if (k === 'keep') d.keep = t.checked;
+  else if (k === 'cust') d.customer_id = t.value || null;
+  else if (k === 'action') d.action = t.value;
+  else if (k === 'item') { const x = d.items[+t.dataset.j], it = S.items.find(i => i.id === t.value); x.week_item_id = t.value || null; if (it) x.name = it.name; }
+  else if (k === 'qty') d.items[+t.dataset.j].qty = Math.max(0, Math.min(99, parseInt(t.value, 10) || 0));
+  render();
+});
+document.addEventListener('input', e => { if (e.target.id === 'liT') LI.text = e.target.value; else if (e.target.id === 'liS') LI.staff = e.target.value; });
 
 /* ----- 設定 ----- */
 function vSettings() {
