@@ -220,3 +220,4 @@ Google Sites 上的問卷（Google 表單）的回覆可以這樣匯入：
 
 ## LINE +1 AI 匯入
 說明、部署步驟和測試結果：`docs/LINE_plus1_AI_import.md`。
+LINE 機器人自動收 +1 的設定：`docs/LINE_bot_setup.md`（資料庫：`linebot.sql`，webhook：`supabase/functions/line-webhook/`）。

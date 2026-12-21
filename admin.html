@@ -1045,7 +1045,7 @@ async function stXlsx() {
 }
 
 /* ----- LINE +1 AI 匯入：貼上聊天紀錄 → AI 產生草稿 → 員工確認後才寫入 ----- */
-const LI = { mode: (() => { try { return localStorage.getItem('hg-li-mode') || 'rules'; } catch (e) { return 'rules'; } })(), wid: null, gid: '', staff: (() => { try { return localStorage.getItem('hg-li-staff') || '豪哥'; } catch (e) { return '豪哥'; } })(), text: '', msgs: [], res: null, orig: null, t0: 0, busy: false, err: '', done: null, hist: null };
+const LI = { src: 'bot', bot: null, inboxIds: [], mode: (() => { try { return localStorage.getItem('hg-li-mode') || 'rules'; } catch (e) { return 'rules'; } })(), wid: null, gid: '', staff: (() => { try { return localStorage.getItem('hg-li-staff') || '豪哥'; } catch (e) { return '豪哥'; } })(), text: '', msgs: [], res: null, orig: null, t0: 0, busy: false, err: '', done: null, hist: null };
 const LI_CONF = { high: ['高', '#2f7d4a'], review: ['需確認', '#b7791f'], unknown: ['看不懂', '#c8372d'] };
 const LI_ACT = { add: '新增', modify: '修改', cancel: '取消' };
 const LI_SAMPLE = `2026/12/22（二）
@@ -1096,6 +1096,7 @@ function liDemoParse(msgs, items, custs, staff) {
     else if (/[+＋]\s*\d|[一兩二三四五]\s*(包|份|盒|尾|個|組)/.test(t)) {
       const it = findItem(t);
       if (it) d.items = [{ week_item_id: it.id, name: it.name, qty: qtyOf(t) }];
+      else if (/^[+＋]\s*\d+\s*$/.test(t.trim()) && m.reply && findItem(m.reply)) { const it3 = findItem(m.reply); d.items = [{ week_item_id: it3.id, name: it3.name, qty: qtyOf(t) }]; }
       else if (/^[+＋]\s*\d+\s*$/.test(t.trim())) { const it2 = lastPost && findItem(lastPost); if (it2) d.items = [{ week_item_id: it2.id, name: it2.name, qty: qtyOf(t) }]; d.confidence = 'review'; d.reason = '只寫 +1，依上一篇漁貨貼文判斷'; }
       else { const name = (t.match(/^([^\s+＋\d]{1,8})/) || [])[1] || '?'; d.items = [{ week_item_id: null, name, qty: qtyOf(t) }]; d.confidence = 'unknown'; d.reason = '對不到本週菜單的品項'; }
     } else { skipped.push({ msg_index: i, source_message: t, sender: m.sender, reason: '不是訂單（閒聊或問題）' }); return; }
@@ -1122,9 +1123,34 @@ function liRules(res, wk, items, custs) {
 }
 async function liSha(s) { const b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s)); return [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, '0')).join(''); }
 async function liLoadHist() { if (sb) { try { LI.hist = await api.select('line_imports', q => q.select('*').order('created_at', { ascending: false }).limit(20)); } catch (e) { LI.hist = []; } } else LI.hist = LI.hist || []; }
-async function liRun() {
+const LI_DEMO_BOT = { groups: [{ line_group_id: 'Cdemo1', name: '豪哥鮮遞 竹北＋桃園團', joined_at: new Date().toISOString(), left_at: null }], inbox: null };
+async function liLoadBot() {
+  if (sb) {
+    try {
+      const [g, ib] = await Promise.all([api.select('line_bot_groups', q => q.select('*').order('joined_at')), api.select('line_inbox', q => q.select('id, line_group_id').is('processed_at', null).limit(5000))]);
+      const counts = {}; ib.forEach(x => counts[x.line_group_id] = (counts[x.line_group_id] || 0) + 1);
+      LI.bot = { groups: g, counts };
+    } catch (e) { LI.bot = { groups: [], counts: {}, err: '還沒執行 linebot.sql' }; }
+  } else {
+    if (!LI_DEMO_BOT.inbox) { const ms = liParseChat(LI_SAMPLE); LI_DEMO_BOT.inbox = ms.map((m, i) => ({ id: i + 1, line_group_id: 'Cdemo1', display_name: m.sender, text: m.text, sent_at: m.t, quoted_message_id: m.sender === '陳太太' ? 'q1' : null, message_id: i === 0 ? 'q1' : 'm' + i, processed_at: null })); }
+    const counts = {}; LI_DEMO_BOT.inbox.filter(x => !x.processed_at).forEach(x => counts[x.line_group_id] = (counts[x.line_group_id] || 0) + 1);
+    LI.bot = { groups: LI_DEMO_BOT.groups, counts };
+  }
+}
+async function liLoadInbox() {
+  const g = S.groups.find(x => x.id === LI.gid); if (!g || !g.line_group_id) return toast('先選一個已經對應機器人的群組');
+  let rows;
+  if (sb) { rows = await api.select('line_inbox', q => q.select('*').eq('line_group_id', g.line_group_id).is('processed_at', null).order('sent_at').limit(400)); }
+  else rows = LI_DEMO_BOT.inbox.filter(x => x.line_group_id === g.line_group_id && !x.processed_at);
+  if (!rows.length) return toast('這個群組目前沒有新的 LINE 訊息');
+  const byMsg = Object.fromEntries(rows.map(r => [r.message_id, r]));
+  LI.inboxIds = rows.map(r => r.id);
+  LI.msgs = rows.map(r => ({ t: new Date(r.sent_at).toISOString(), sender: r.display_name || '（未知）', text: r.text, reply: r.quoted_message_id && byMsg[r.quoted_message_id] ? byMsg[r.quoted_message_id].text : undefined }));
+  return liRun(true);
+}
+async function liRun(fromInbox) {
   LI.err = ''; LI.done = null;
-  LI.msgs = liParseChat(LI.text);
+  if (!fromInbox) { LI.msgs = liParseChat(LI.text); LI.inboxIds = []; }
   if (!LI.msgs.length) { LI.err = '沒有讀到訊息，請貼上聊天紀錄或上傳 .txt'; return render(); }
   const staff = LI.staff.split(/[,，、]/).map(s => s.trim()).filter(Boolean);
   try { localStorage.setItem('hg-li-staff', LI.staff); } catch (e) {}
@@ -1145,9 +1171,17 @@ async function liRun() {
   } catch (e) { LI.err = e.message; }
   LI.busy = false; render();
 }
+function liBotPanel() {
+  const B = LI.bot || { groups: [], counts: {} };
+  if (B.err) return `<p class="mute">機器人收件匣還沒啟用（${esc(B.err)}）。</p>`;
+  if (!B.groups.length) return `<p class="mute">還沒有群組加入機器人。把 LINE 官方帳號邀請進群組後，這裡就會出現。</p>`;
+  return `<div class="scroll"><table class="t"><thead><tr><th>LINE 群組（機器人在裡面）</th><th>對應到我們的群組</th><th>新訊息</th></tr></thead><tbody>${B.groups.map(g => { const mine = S.groups.find(x => x.line_group_id === g.line_group_id); return `<tr><td>${esc(g.name || '（未命名群組）')}${g.left_at ? ' <i class="pill acc">已離開</i>' : ''}</td><td><select data-li-map="${esc(g.line_group_id)}" aria-label="對應群組" style="width:auto;min-height:38px"><option value="">— 選擇 —</option>${S.groups.map(x => `<option value="${esc(x.id)}"${mine && mine.id === x.id ? ' selected' : ''}>${esc(x.name)}</option>`).join('')}</select></td><td class="num"><b>${B.counts[g.line_group_id] || 0}</b> 則</td></tr>`; }).join('')}</tbody></table></div>
+   <p class="explain">上面選好「哪個群組」，按下方按鈕就會把那個群組還沒處理的訊息拿來解析。匯入後原文會清空，沒匯入的訊息 21 天後自動刪除。</p>`;
+}
 function vLineImport() {
   if (!LI.wid || !S.weeks.some(w => w.id === LI.wid)) LI.wid = S.wid;
   if (LI.hist === null) { liLoadHist().then(() => tab === 'lineimport' && render()); }
+  if (LI.bot === null) { LI.bot = { groups: [], counts: {} }; liLoadBot().then(() => tab === 'lineimport' && render()); }
   const wk = S.weeks.find(w => w.id === LI.wid), custs = S.customers.filter(c => !LI.gid || c.group_id === LI.gid), others = S.customers.filter(c => LI.gid && c.group_id !== LI.gid);
   const R = LI.res, cnt = k => R ? R.orders.filter(d => d.confidence === k).length : 0;
   const copt = (d, i) => `<select data-li="cust" data-i="${i}" aria-label="對應客人" style="min-width:150px"><option value="">— 選擇客人 —</option>${custs.map(c => `<option value="${esc(c.id)}"${d.customer_id === c.id ? ' selected' : ''}>${esc(c.name)}${c.phone_tail ? '・' + esc(c.phone_tail) : ''}${c.line_name && c.line_name !== c.name ? '（' + esc(c.line_name) + '）' : ''}</option>`).join('')}${others.length ? `<optgroup label="其他群組">${others.map(c => `<option value="${esc(c.id)}"${d.customer_id === c.id ? ' selected' : ''}>${esc(c.name)}${c.phone_tail ? '・' + esc(c.phone_tail) : ''}</option>`).join('')}</optgroup>` : ''}</select>`;
@@ -1159,8 +1193,9 @@ function vLineImport() {
     <label class="fld"><span>哪個群組</span><select id="liG"><option value="">（不指定）</option>${S.groups.map(g => `<option value="${esc(g.id)}"${g.id === LI.gid ? ' selected' : ''}>${esc(g.name)}</option>`).join('')}</select></label>
     <label class="fld"><span>解析方式</span><select id="liM"><option value="rules"${LI.mode === 'rules' ? ' selected' : ''}>規則解析（免費）</option><option value="ai"${LI.mode === 'ai' ? ' selected' : ''}>AI 解析（需設定 API 金鑰）</option></select></label>
     <label class="fld"><span>店家／小編的 LINE 名稱（這些人的貼文會略過）</span><input id="liS" value="${esc(LI.staff)}" placeholder="豪哥, 小編"></label></div>
-   <label class="fld"><span>貼上聊天紀錄（或上傳 LINE「傳送聊天記錄」的 .txt）</span><textarea id="liT" style="min-height:160px;font-family:ui-monospace,monospace;font-size:14px" placeholder="09:05	王小美	鯛魚+1">${esc(LI.text)}</textarea></label>
-   <div class="row"><button class="pri" data-li-act="parse" ${LI.busy ? 'disabled' : ''}>${LI.busy ? '解析中…' : (LI.mode === 'ai' ? 'AI 解析' : '解析')}</button><label class="ghost" style="display:inline-flex;align-items:center;cursor:pointer">上傳 .txt<input type="file" id="liF" accept=".txt,text/plain" hidden></label>${!sb ? '<button class="ghost" data-li-act="sample">放入 10 則範例訊息</button>' : ''}${LI.text ? '<button class="ghost" data-li-act="clear">清除</button>' : ''}<span class="mute">${wk ? '截單：' + esc(fmtD(iso(new Date(wk.close_at)))) + ' ' + hhmm(wk.close_at) : ''}</span></div>
+   <div class="seg" style="margin:6px 0 10px"><button data-li-act="src" data-k="bot" class="${LI.src === 'bot' ? 'on' : ''}">機器人自動收到的訊息</button><button data-li-act="src" data-k="paste" class="${LI.src === 'paste' ? 'on' : ''}">貼上／上傳 .txt</button></div>
+   ${LI.src === 'bot' ? liBotPanel() : `<label class="fld"><span>貼上聊天紀錄（或上傳 LINE「傳送聊天記錄」的 .txt）</span><textarea id="liT" style="min-height:160px;font-family:ui-monospace,monospace;font-size:14px" placeholder="09:05	王小美	鯛魚+1">${esc(LI.text)}</textarea></label>`}
+   <div class="row">${LI.src === 'bot' ? `<button class="pri" data-li-act="inbox" ${LI.busy ? 'disabled' : ''}>${LI.busy ? '解析中…' : '載入並解析這個群組的新訊息'}</button>` : `<button class="pri" data-li-act="parse" ${LI.busy ? 'disabled' : ''}>${LI.busy ? '解析中…' : (LI.mode === 'ai' ? 'AI 解析' : '解析')}</button><label class="ghost" style="display:inline-flex;align-items:center;cursor:pointer">上傳 .txt<input type="file" id="liF" accept=".txt,text/plain" hidden></label>${!sb ? '<button class="ghost" data-li-act="sample">放入 10 則範例訊息</button>' : ''}${LI.text ? '<button class="ghost" data-li-act="clear">清除</button>' : ''}`}<span class="mute">${wk ? '截單：' + esc(fmtD(iso(new Date(wk.close_at)))) + ' ' + hhmm(wk.close_at) : ''}</span></div>
    ${LI.err ? `<p style="color:#c8372d;margin:10px 0 0">${esc(LI.err)}</p>` : ''}
    ${LI.done ? `<p style="color:#2f7d4a;margin:10px 0 0;font-weight:700">已匯入：新訂單 ${LI.done.new_orders} 筆、修改 ${LI.done.modified} 筆、取消 ${LI.done.cancelled} 筆${LI.done.duplicates ? `、重複略過 ${LI.done.duplicates} 則` : ''}。到「訂單」分頁就看得到。</p>` : ''}
    <p class="explain">送給 AI 的只有 LINE 名稱、訊息、時間和菜單，不送電話、地址；聊天紀錄解析完不保存。</p></section>
@@ -1173,7 +1208,7 @@ function vLineImport() {
      <td>${d.items.map((x, j) => iopt(x, i, j)).join('')}<button class="ghost sm" data-li-act="additem" data-i="${i}">＋ 品項</button></td>
      <td style="max-width:260px;font-size:13px;white-space:pre-wrap">${esc(d.source_message)}</td></tr>`; }).join('') || '<tr><td colspan="7" class="empty">沒有讀到訂單</td></tr>'}</tbody></table></div>
    ${R.skipped.length ? `<details style="margin-top:12px"><summary class="mute" style="cursor:pointer">略過的訊息 ${R.skipped.length} 則（漁貨貼文、閒聊）</summary><ul class="mute" style="font-size:14px">${R.skipped.map(s => `<li>${esc(s.sender)}：${esc(s.source_message)} <i>— ${esc(s.reason)}</i></li>`).join('')}</ul></details>` : ''}
-   <div class="row"><button class="pri" data-li-act="confirm">確認匯入勾選的 ${R.orders.filter(d => d.keep).length} 筆</button><span class="mute">黃色、紅色請先確認；同一段紀錄重複貼上不會產生重複訂單。</span></div></section>` : ''}
+   <div class="row"><button class="pri" data-li-act="green" ${cnt('high') ? '' : 'disabled'}>一鍵匯入綠色 ${cnt('high')} 筆</button><button class="ghost" data-li-act="confirm">確認匯入勾選的 ${R.orders.filter(d => d.keep).length} 筆</button><span class="mute">黃色、紅色請先確認；同一段紀錄重複貼上不會產生重複訂單。</span></div></section>` : ''}
   <section class="card"><div class="lh"><h2>匯入成效紀錄</h2><span class="mute">AI 準確率＝沒有被員工修改的草稿比例</span></div>
    ${hist ? `<div class="scroll"><table class="t"><thead><tr><th>時間</th><th>群組</th><th>訊息</th><th>草稿</th><th>被修改</th><th>AI 準確率</th><th>寫入</th><th>重複略過</th><th>花費時間</th></tr></thead><tbody>${hist}</tbody></table></div>` : '<p class="mute">還沒有匯入紀錄。</p>'}</section>`;
 }
@@ -1190,6 +1225,7 @@ async function liConfirm() {
   let res;
   if (sb) { res = await act(() => api.rpc('confirm_line_import', { p_week: LI.wid, p_group: LI.gid || null, p_drafts: drafts, p_stats: stats }), null, true); if (!res) return; }
   else { LI.seen = LI.seen || new Set(); let n = 0, dup = 0; drafts.forEach(d => { if (LI.seen.has(d.hash)) dup++; else { LI.seen.add(d.hash); n++; } }); res = { new_orders: n, modified: 0, cancelled: 0, duplicates: dup }; LI.hist = [{ created_at: new Date().toISOString(), group_id: LI.gid, imported: n, duplicates: dup, ...stats }, ...(LI.hist || [])]; }
+  if (LI.inboxIds.length) { const ids = LI.inboxIds.slice(); LI.inboxIds = []; if (sb) { try { await api.rpc('line_inbox_done', { p_ids: ids }); } catch (e) { toast('訂單已匯入，但收件匣標記失敗：' + errMsg(e)); } } else LI_DEMO_BOT.inbox.forEach(x => { if (ids.includes(x.id)) { x.processed_at = new Date().toISOString(); x.text = ''; } }); await liLoadBot(); }
   if (sb) await liLoadHist();
   LI.done = res; LI.res = null; LI.text = ''; render(); toast('匯入完成');
 }
@@ -1203,6 +1239,9 @@ document.addEventListener('click', async e => {
     case 'additem': d.items.push({ week_item_id: '', name: '', qty: 1 }); render(); break;
     case 'rmitem': d.items.splice(+b.dataset.j, 1); render(); break;
     case 'confirm': liConfirm(); break;
+    case 'green': LI.res.orders.forEach(x => { x.keep = x.confidence === 'high'; }); liConfirm(); break;
+    case 'src': LI.src = b.dataset.k; LI.res = null; render(); break;
+    case 'inbox': LI.staff = $('#liS').value; LI.done = null; liLoadInbox(); break;
     case 'newcust': modal(`<h2>新增客人</h2><p class="mute">LINE 名稱：${esc(d.line_name)}</p><label class="fld"><span>姓名</span><input id="ncN" value="${esc(d.line_name)}"></label><label class="fld"><span>手機末三碼（選填，分辨同名客人用）</span><input id="ncT" inputmode="numeric" maxlength="3"></label><div class="row"><button class="pri" data-li-act="ncsave" data-i="${i}">新增</button><button class="ghost" data-act="mclose">取消</button></div>`); break;
     case 'ncsave': { const name = $('#ncN').value.trim(), tail = $('#ncT').value.replace(/\D/g, '').slice(0, 3); if (!name) return toast('請填姓名'); const c = await act(() => api.ins('customers', { name, line_name: d.line_name, phone_tail: tail, group_id: LI.gid || null, source: 'line' }), '已新增客人', false); if (c) { if (sb) { await loadAll(); } else S.customers.push(c); const nc = S.customers.find(x => x.name === name && x.line_name === d.line_name) || c; d.customer_id = nc.id; closeModal(); render(); } break; }
   }
@@ -1210,6 +1249,7 @@ document.addEventListener('click', async e => {
 document.addEventListener('change', e => {
   const t = e.target;
   if (t.id === 'liW') { LI.wid = t.value; LI.res = null; S.wid = t.value; loadWeek().then(render); return; }
+  if (t.dataset.liMap !== undefined) { const lg = t.dataset.liMap, gid = t.value; (async () => { const old = S.groups.find(x => x.line_group_id === lg); const ok = await act(async () => { if (old) await api.upd('groups', old.id, { line_group_id: null }); if (gid) await api.upd('groups', gid, { line_group_id: lg }); if (!sb) { if (old) old.line_group_id = null; const ng = S.groups.find(x => x.id === gid); if (ng) ng.line_group_id = lg; } }, '已對應群組', !!sb); if (ok) { if (gid) LI.gid = gid; render(); } })(); return; }
   if (t.id === 'liM') { LI.mode = t.value; try { localStorage.setItem('hg-li-mode', LI.mode); } catch (x) {} LI.res = null; render(); return; }
   if (t.id === 'liG') { LI.gid = t.value; LI.res = null; render(); return; }
   if (t.id === 'liF') { const f = t.files[0]; if (!f) return; f.text().then(x => { LI.text = x; LI.res = null; render(); }); return; }
