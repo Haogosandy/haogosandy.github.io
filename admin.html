@@ -1045,7 +1045,7 @@ async function stXlsx() {
 }
 
 /* ----- LINE +1 AI 匯入：貼上聊天紀錄 → AI 產生草稿 → 員工確認後才寫入 ----- */
-const LI = { wid: null, gid: '', staff: (() => { try { return localStorage.getItem('hg-li-staff') || '豪哥'; } catch (e) { return '豪哥'; } })(), text: '', msgs: [], res: null, orig: null, t0: 0, busy: false, err: '', done: null, hist: null };
+const LI = { mode: (() => { try { return localStorage.getItem('hg-li-mode') || 'rules'; } catch (e) { return 'rules'; } })(), wid: null, gid: '', staff: (() => { try { return localStorage.getItem('hg-li-staff') || '豪哥'; } catch (e) { return '豪哥'; } })(), text: '', msgs: [], res: null, orig: null, t0: 0, busy: false, err: '', done: null, hist: null };
 const LI_CONF = { high: ['高', '#2f7d4a'], review: ['需確認', '#b7791f'], unknown: ['看不懂', '#c8372d'] };
 const LI_ACT = { add: '新增', modify: '修改', cancel: '取消' };
 const LI_SAMPLE = `2026/12/22（二）
@@ -1133,13 +1133,13 @@ async function liRun() {
   LI.busy = true; render(); LI.t0 = Date.now();
   let res = null;
   try {
-    if (sb) {
+    if (sb && LI.mode === 'ai') {
       const { data: s } = await sb.auth.getSession();
       const r = await fetch(C.supabaseUrl.replace(/\/$/, '') + '/functions/v1/' + (C.lineParseFn || 'clever-api'), { method: 'POST', headers: { 'Content-Type': 'application/json', apikey: C.supabaseKey, Authorization: 'Bearer ' + (s.session ? s.session.access_token : '') }, body: JSON.stringify({ week_id: LI.wid, group_id: LI.gid || null, staff_names: staff, messages: LI.msgs }) });
       const j = await r.json().catch(() => ({}));
       if (!r.ok) throw new Error({ TOO_MANY: '解析太頻繁，請等一分鐘再試', NOT_ADMIN: '只有管理員可以使用', NO_API_KEY: 'AI 金鑰還沒設定（Supabase → Edge Functions → Secrets）', LLM_BAD_FORMAT: 'AI 回傳格式不對，請再按一次' }[j.error] || ('解析失敗：' + (j.error || r.status)));
       res = j;
-    } else res = liDemoParse(LI.msgs, S.items, custs, staff);
+    } else { res = liDemoParse(LI.msgs, S.items, custs, staff); res.model = sb ? '規則解析（免費）' : res.model; }
     res = liRules(res, week(), S.items, custs);
     LI.res = res; LI.orig = JSON.stringify(res.orders.map(d => [d.customer_id, d.action, d.items.map(x => [x.week_item_id, x.qty])]));
   } catch (e) { LI.err = e.message; }
@@ -1154,12 +1154,13 @@ function vLineImport() {
   const iopt = (x, i, j) => `<span style="display:inline-flex;gap:4px;align-items:center;margin:2px 6px 2px 0"><select data-li="item" data-i="${i}" data-j="${j}" aria-label="品項" style="width:auto;min-height:36px"><option value="">${x.week_item_id ? '' : '⚠ ' + esc(x.name)}</option>${S.items.map(it => `<option value="${esc(it.id)}"${x.week_item_id === it.id ? ' selected' : ''}>${esc(it.name)}</option>`).join('')}</select><input data-li="qty" data-i="${i}" data-j="${j}" type="number" min="0" max="99" value="${x.qty}" aria-label="數量" style="width:64px!important;min-height:36px"><button class="ghost sm" data-li-act="rmitem" data-i="${i}" data-j="${j}" aria-label="移除品項">✕</button></span>`;
   const hist = (LI.hist || []).map(h => { const acc = h.draft_count ? Math.round((1 - h.edited_count / h.draft_count) * 100) : null; return `<tr><td>${esc(new Date(h.created_at).toLocaleString('zh-TW', { month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit' }))}</td><td>${esc(grpOf(h.group_id).name)}</td><td class="num">${h.msg_count}</td><td class="num">${h.draft_count}</td><td class="num">${h.edited_count}</td><td class="num">${acc == null ? '—' : acc + '%'}</td><td class="num">${h.imported}</td><td class="num">${h.duplicates}</td><td class="num">${(h.seconds_spent / 60).toFixed(1)} 分</td></tr>`; }).join('');
   return `<section class="card"><div class="lh"><h2>LINE +1 匯入</h2><span class="mute">AI 只產生草稿，<b>你按「確認匯入」之前不會寫進任何訂單</b>。</span></div>
-   <div class="two" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr))">
+   <div class="two" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr))">
     <label class="fld"><span>哪一週</span><select id="liW">${S.weeks.map(w => `<option value="${esc(w.id)}"${w.id === LI.wid ? ' selected' : ''}>${esc(fmtD(w.pickup_date))} 場</option>`).join('')}</select></label>
     <label class="fld"><span>哪個群組</span><select id="liG"><option value="">（不指定）</option>${S.groups.map(g => `<option value="${esc(g.id)}"${g.id === LI.gid ? ' selected' : ''}>${esc(g.name)}</option>`).join('')}</select></label>
+    <label class="fld"><span>解析方式</span><select id="liM"><option value="rules"${LI.mode === 'rules' ? ' selected' : ''}>規則解析（免費）</option><option value="ai"${LI.mode === 'ai' ? ' selected' : ''}>AI 解析（需設定 API 金鑰）</option></select></label>
     <label class="fld"><span>店家／小編的 LINE 名稱（這些人的貼文會略過）</span><input id="liS" value="${esc(LI.staff)}" placeholder="豪哥, 小編"></label></div>
    <label class="fld"><span>貼上聊天紀錄（或上傳 LINE「傳送聊天記錄」的 .txt）</span><textarea id="liT" style="min-height:160px;font-family:ui-monospace,monospace;font-size:14px" placeholder="09:05	王小美	鯛魚+1">${esc(LI.text)}</textarea></label>
-   <div class="row"><button class="pri" data-li-act="parse" ${LI.busy ? 'disabled' : ''}>${LI.busy ? 'AI 解析中…' : 'AI 解析'}</button><label class="ghost" style="display:inline-flex;align-items:center;cursor:pointer">上傳 .txt<input type="file" id="liF" accept=".txt,text/plain" hidden></label>${!sb ? '<button class="ghost" data-li-act="sample">放入 10 則範例訊息</button>' : ''}${LI.text ? '<button class="ghost" data-li-act="clear">清除</button>' : ''}<span class="mute">${wk ? '截單：' + esc(fmtD(iso(new Date(wk.close_at)))) + ' ' + hhmm(wk.close_at) : ''}</span></div>
+   <div class="row"><button class="pri" data-li-act="parse" ${LI.busy ? 'disabled' : ''}>${LI.busy ? '解析中…' : (LI.mode === 'ai' ? 'AI 解析' : '解析')}</button><label class="ghost" style="display:inline-flex;align-items:center;cursor:pointer">上傳 .txt<input type="file" id="liF" accept=".txt,text/plain" hidden></label>${!sb ? '<button class="ghost" data-li-act="sample">放入 10 則範例訊息</button>' : ''}${LI.text ? '<button class="ghost" data-li-act="clear">清除</button>' : ''}<span class="mute">${wk ? '截單：' + esc(fmtD(iso(new Date(wk.close_at)))) + ' ' + hhmm(wk.close_at) : ''}</span></div>
    ${LI.err ? `<p style="color:#c8372d;margin:10px 0 0">${esc(LI.err)}</p>` : ''}
    ${LI.done ? `<p style="color:#2f7d4a;margin:10px 0 0;font-weight:700">已匯入：新訂單 ${LI.done.new_orders} 筆、修改 ${LI.done.modified} 筆、取消 ${LI.done.cancelled} 筆${LI.done.duplicates ? `、重複略過 ${LI.done.duplicates} 則` : ''}。到「訂單」分頁就看得到。</p>` : ''}
    <p class="explain">送給 AI 的只有 LINE 名稱、訊息、時間和菜單，不送電話、地址；聊天紀錄解析完不保存。</p></section>
@@ -1209,6 +1210,7 @@ document.addEventListener('click', async e => {
 document.addEventListener('change', e => {
   const t = e.target;
   if (t.id === 'liW') { LI.wid = t.value; LI.res = null; S.wid = t.value; loadWeek().then(render); return; }
+  if (t.id === 'liM') { LI.mode = t.value; try { localStorage.setItem('hg-li-mode', LI.mode); } catch (x) {} LI.res = null; render(); return; }
   if (t.id === 'liG') { LI.gid = t.value; LI.res = null; render(); return; }
   if (t.id === 'liF') { const f = t.files[0]; if (!f) return; f.text().then(x => { LI.text = x; LI.res = null; render(); }); return; }
   const k = t.dataset.li; if (!k || !LI.res) return;
