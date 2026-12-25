@@ -106,3 +106,6 @@ grant execute on function place_ny_order(text,text,text,jsonb,text,date,text,tex
 
 -- 門市地址（竹北店）
 update settings set address = '302新竹縣竹北市鹿場里成功八路162號';
+
+-- 清除上線前的 7 筆測試年貨訂單（2026-12-25 已執行；重跑不會影響其他訂單）
+delete from ny_orders where code in ('LJVAX6MG','86A98UY2','JM2DRE42','BMG8R9SG','F5L3QX7Q','6MY99ZYV','48VN4SW5');
