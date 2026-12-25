@@ -103,3 +103,6 @@ revoke all on function place_ny_order(text,text,text,jsonb,text,date,text,text,u
 grant execute on function get_newyear() to anon, authenticated;
 grant execute on function get_standing() to anon, authenticated;
 grant execute on function place_ny_order(text,text,text,jsonb,text,date,text,text,uuid) to anon, authenticated;
+
+-- 門市地址（竹北店）
+update settings set address = '302新竹縣竹北市鹿場里成功八路162號';
