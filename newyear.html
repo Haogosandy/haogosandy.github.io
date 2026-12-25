@@ -192,6 +192,10 @@ footer a{color:var(--pearl)}
 .toast{position:fixed;left:50%;top:18px;transform:translate(-50%,-160%);opacity:0;background:var(--navy);color:#fff;padding:12px 22px;border-radius:999px;z-index:30;transition:.3s;max-width:90vw;text-align:center}
 .toast.show{transform:translate(-50%,0);opacity:1}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.title h1,.facts,.hero .acts,.mark,.card{opacity:1;transform:none}.seal{opacity:1;transform:rotate(8deg)}.pt{display:none}}
+footer .legal{margin:14px auto 0;max-width:720px;text-align:left;font-size:13px;line-height:1.7;opacity:.9}
+footer .legal h4{margin:0 0 4px;font-size:14px}footer .legal ul{margin:0;padding-left:18px}footer .legal a{color:inherit}
+.sale{display:inline-block;font-style:normal;background:#c8372d;color:#fff;font-size:11px;font-weight:700;padding:1px 6px;border-radius:4px;vertical-align:1px}
+.vp{color:#c8372d;font-size:13px}.vs{display:block;font-size:11px;opacity:.7}
 </style></head>
 <body>
 <div class="preview" id="preview"></div>
@@ -204,8 +208,8 @@ footer a{color:var(--pearl)}
       <h1 id="nyTitle">新春年菜<br>預購</h1>
       <div class="seal" aria-hidden="true">年菜<br>預購</div>
       <div class="facts">
-        <div class="fact hot"><span>預購至</span><b id="fDead">1/5（二）</b></div>
-        <div class="fact"><span>出貨日</span><b id="fShip">1/12 起</b></div>
+        <div class="fact hot"><span>預購至</span><b id="fDead">1/12（二）</b></div>
+        <div class="fact"><span>出貨日</span><b id="fShip">1/15 起陸續</b></div>
         <div class="fact"><span>預購倒數</span><b id="fLeft">—</b></div>
       </div>
       <div class="acts"><a class="btn red" href="#menu">挑選年菜</a><a class="btn ghost" href="#lookup">查詢訂單</a></div>
@@ -248,7 +252,17 @@ footer a{color:var(--pearl)}
   </section>
 </main>
 
-<footer><div class="wrap"><b>豪哥鮮遞</b><p style="margin:8px 0 0">新春年菜預購・有任何問題請在 LINE 群組詢問我們</p><p style="margin:4px 0 0"><a href="index.html">回到豪哥鮮遞首頁</a></p></div></footer>
+<footer><div class="wrap"><b>豪哥鮮遞</b><p style="margin:8px 0 0">新春年菜預購・有任何問題請在 LINE 群組詢問我們</p>
+<div class="legal"><h4>購買須知</h4><ul>
+<li>賣家：豪哥鮮遞（負責人：蔡小姐）</li>
+<li>聯絡信箱：<a href="mailto:haogosandyph@gmail.com">haogosandyph@gmail.com</a>　LINE 群組也可以直接詢問</li>
+<li id="legalAddr" hidden></li>
+<li>出貨：<span id="legalShip">1/15</span> 起陸續出貨。宅配門檻：個人訂單滿 $3,000；團體訂購（社區、學校、醫院等）滿 $5,000。</li>
+<li>本店商品為生鮮及冷凍食品，屬「易於腐敗、保存期限較短」之商品，依《通訊交易解除權合理例外情事適用準則》第 2 條，不適用消費者保護法七日解除權（七天鑑賞期）。商品如有瑕疵，請於收到後立即拍照並透過 LINE 或信箱與我們聯絡。</li>
+<li>網站上的料理照片為示意圖（部分由 AI 生成），實際商品以「產品照」及收到的實物為準。</li>
+<li>個人資料只用於處理訂單、聯絡與出貨，詳見結帳時的「個人資料蒐集告知」。</li>
+</ul></div>
+<p style="margin:10px 0 0"><a href="index.html">回到豪哥鮮遞首頁</a></p></div></footer>
 <div class="cart" id="cart"><span id="cartTxt"></span><a class="btn red" href="#checkout">確認訂單</a></div>
 <div class="toast" id="toast" role="status"></div>
 
@@ -289,9 +303,9 @@ let D = null, cart = ls.get('hg-ny-cart') || {}, filter = 'all', sending = false
 const USES = [['all','全部年菜','14 道一次看'],['cold','開胃冷盤','冰涼上桌、配酒宴客'],['soup','圍爐湯品','加熱即是一鍋好湯'],['main','年菜主菜','年夜飯的大菜'],['gift','適合送禮','體面的伴手禮']];
 function demo() {
   const P = [['wuwei-mushroom','五味海香菇','300克',200,'cold','酸甜微辣的五味醬，冰涼直接上桌就是開胃前菜。',['開胃','下酒']],['thai-mushroom','泰式海香菇','300克',200,'cold','酸辣泰式風味，配酒、配飯都適合。',['開胃','下酒']],['basil-mushroom','塔香海香菇','300克',200,'cold','九層塔香氣十足，熱炒風味的下酒菜。',['下酒']],['wuwei-scallop','五味帆立貝','300克',300,'cold','帆立貝拌五味醬，宴客冷盤的體面選擇。',['宴客','送禮']],['wuwei-whelk','五味鳳螺','300克',300,'cold','鳳螺口感Q彈，五味醬酸甜帶辣。',['下酒']],['spicy-abalone','辣味鮑魚燒','300克',350,'cold','整顆鮑魚辣燒入味，年菜桌上的亮點。',['宴客','送禮']],['drunken-shrimp','花雕醉蝦','450克',350,'cold','花雕酒香搭紅棗、枸杞，冰鎮後風味最好。',['宴客','送禮']],['octopus-garlic-soup','石巨螺肉蒜','1500克',360,'soup','澎湖風味螺肉蒜，加熱就是年夜飯的一鍋好湯。',['圍爐']],['tripe-soup','豬肚四寶湯','1500克',360,'soup','大份量湯品，加熱就能全家分享。',['圍爐']],['herbal-heart-soup','藥膳豬心湯','1500克',360,'soup','藥膳湯品，冬天圍爐剛剛好。',['圍爐']],['shrimp-thick-soup','蝦仁海鮮羹','1050克',300,'soup','料多實在的海鮮羹，加熱即可上桌。',['圍爐']],['pork-knuckle','筍香封元蹄','1400克',600,'main','封肉元蹄佐筍絲，年夜飯的經典大菜。',['年菜','送禮']],['octopus-braised-pork','石巨蒜滷肉','600克',450,'main','澎湖石巨與五花肉一起滷，鹹香下飯。',['年菜']],['sakura-rice','櫻花蝦米糕','1550克',480,'main','櫻花蝦米糕，退冰後完全加熱即可享用。',['年菜','送禮']]];
-  return { title: '新春年菜預購', order_deadline: '2027-01-05', ship_from: '2027-01-12', notice: '預購日期與出貨日如有調整，會在 LINE 群組另行通知。', accepting: true,
+  return { title: '新春年菜預購', order_deadline: '2027-01-12', ship_from: '2027-01-15', notice: '預購日期與出貨日如有調整，會在 LINE 群組另行通知。', accepting: true,
     products: P.map(([slug,name,weight,price,category,blurb,tags]) => ({ id: slug, slug, name, weight, price, category, blurb, tags })), groups: [{ id: 'g1', name: '竹北＋桃園團' }, { id: 'g2', name: '本舖' }],
-    standing: [['花枝丸',300],['花枝排',300],['花枝春捲',170],['花枝油條',250],['花枝蝦餅',250],['花枝蝦漿',110],['花枝漿',110],['飛魚卵墨魚漿',110],['澎湖手工魚粿',100],['手工黑輪',100],['狗母魚丸',100],['飛魚卵香腸',220],['墨魚香腸',220]].map(([name,price],i) => ({ id: 'st' + i, name, spec: '', price, icon: 'fish', description: '' })) };
+    standing: [['花枝丸',300],['花枝排',300],['花枝春捲',170],['花枝油條',250],['花枝蝦餅',250],['花枝蝦漿',110],['花枝漿',110],['飛魚卵墨魚漿',110],['漿漿組',300],['澎湖手工魚粿',100],['手工黑輪',100],['狗母魚丸',100],['飛魚卵香腸',220],['墨魚香腸',220]].map(([name,price],i) => ({ id: 'st' + i, name, spec: name === '漿漿組' ? '3 條一組（三種口味各 1）' : '', price, icon: 'fish', description: '', badge: name === '漿漿組' ? '特價' : '' })) };
 }
 
 /* 梅花瓣 */
@@ -308,7 +322,7 @@ function renderUses() {
 }
 /* ---------- 澎湖家常菜單（常備加購） ---------- */
 const HOME = window.MENU || [];
-const VAR = { jiang: ['花枝蝦漿', '花枝漿', '飛魚卵墨魚漿'] };
+const VAR = { jiang: ['花枝蝦漿', '花枝漿', '飛魚卵墨魚漿', '漿漿組'] };
 const CTRY = { it: '義大利', fr: '法國', es: '西班牙', gr: '希臘', us: '美國', se: '瑞典', mx: '墨西哥', jp: '日本' };
 const stByName = n => (D.standing || []).find(x => x.name === n);
 const dishImg = (it, d, k) => `ny/home/dish/${d.img || (it.id + '-' + (k + 1))}.jpg`;
@@ -326,7 +340,7 @@ function renderHome(can) {
     const names = VAR[it.id] || [it.name], sts = names.map(stByName), main = sts[0];
     const price = main ? main.price : Number(it.price), on = sts.some(x => x && cart[x.id]);
     const body = VAR[it.id]
-      ? `<div class="vars">${names.map((n, i) => `<div class="vr"><span>${esc(n)}</span>${stepHTML(sts[i], can, true)}</div>`).join('')}</div>`
+      ? `<div class="vars">${names.map((n, i) => sts[i] || i < 3 ? `<div class="vr"><span>${esc(n)}${sts[i] && sts[i].badge ? ` <i class="sale">${esc(sts[i].badge)}</i> <b class="vp">${money(sts[i].price)}</b><small class="vs">${esc(sts[i].spec || '')}</small>` : ''}</span>${stepHTML(sts[i], can, true)}</div>` : '').join('')}</div>`
       : '';
     return `<article class="card${on ? ' on' : ''}" data-id="${esc(main ? main.id : 'h-' + it.id)}">
     <div class="ph" data-a="${esc(heroImg(it))}" data-alab="看料理"><img class="ill" src="${esc(heroImg(it))}" alt="${esc(it.name)}料理提案" loading="lazy"><img class="real" src="ny/home/prod/${esc(it.id)}.jpg" alt="${esc(it.name)}產品照" loading="lazy"><span class="mode"><span class="a">料理提案</span><span class="b">產品照</span></span><button type="button" class="thumb" data-flip aria-label="切換${esc(it.name)}的料理照和產品照"><img src="ny/home/prod/${esc(it.id)}.jpg" alt="" loading="lazy"><span>看實品</span></button><span class="wt">${esc(it.qty)}</span>${it.rec ? '<span class="rec">闆娘推薦</span>' : ''}</div>
@@ -382,15 +396,15 @@ function renderCart() {
 }
 function renderForm() {
   let me = ls.get('hg-ny-me') || {}; if (!me.t || Date.now() - me.t > 30 * 864e5) me = {};
-  $('#chkBox').innerHTML = `<div class="panel"><h3>你的年菜</h3><div id="sumBox"></div><p class="small" style="margin:14px 0 0">${fmtD(D.ship_from)} 起陸續出貨。送出後我們會再與你確認訂單細節。</p></div>
+  $('#chkBox').innerHTML = `<div class="panel"><h3>你的年菜</h3><div id="sumBox"></div><p class="small" style="margin:14px 0 0">${fmtD(D.ship_from)} 起陸續出貨。送出後我們會再與你確認訂單細節。<br>宅配門檻：個人訂單滿 $3,000；團體訂購（社區、學校、醫院等）滿 $5,000。未達門檻請選到店自取。</p></div>
   <form class="panel" id="f" novalidate><h3>訂購人資料</h3>
    <div class="two"><label class="fld"><span>姓名</span><input id="fName" maxlength="30" autocomplete="name" value="${esc(me.name || '')}"></label><label class="fld"><span>手機</span><input id="fPhone" inputmode="tel" autocomplete="tel" maxlength="15" value="${esc(me.phone || '')}" placeholder="0912345678"></label></div>
    <div class="two"><label class="fld"><span>LINE 暱稱（選填）</span><input id="fLine" maxlength="40" value="${esc(me.line || '')}"></label><label class="fld"><span>所在的 LINE 群組（選填）</span><select id="fGroup"><option value="">不確定／沒有</option>${(D.groups || []).map(g => `<option value="${esc(g.id)}"${me.group === g.id ? ' selected' : ''}>${esc(g.name)}</option>`).join('')}</select></label></div>
    <div class="fld"><span>取貨方式</span><div class="seg"><label><input type="radio" name="m" value="pickup" ${me.method !== 'delivery' ? 'checked' : ''}>到店自取</label><label><input type="radio" name="m" value="delivery" ${me.method === 'delivery' ? 'checked' : ''}>宅配</label></div></div>
-   <label class="fld" id="addrBox" ${me.method === 'delivery' ? '' : 'hidden'}><span>宅配地址</span><input id="fAddr" maxlength="150" autocomplete="street-address" value="${esc(me.addr || '')}"></label>
+   <div id="addrBox" ${me.method === 'delivery' ? '' : 'hidden'}><label class="ck small" style="display:flex;gap:8px;align-items:flex-start;margin:0 0 10px"><input type="checkbox" id="fGrp" style="margin-top:3px">這是團體訂購（社區、學校、醫院等），滿 $5,000 宅配到同一個地址</label><label class="fld"><span>宅配地址</span><input id="fAddr" maxlength="150" autocomplete="street-address" value="${esc(me.addr || '')}"></label></div>
    <label class="fld"><span>希望取貨／到貨日（選填，${fmtD(D.ship_from)} 之後）</span><input type="date" id="fDate" min="${esc(D.ship_from)}"></label>
    <label class="fld"><span>備註（選填）</span><textarea id="fNote" maxlength="300" placeholder="例如：要送禮、希望分開包裝"></textarea></label>
-   <details class="small" style="margin:4px 0 8px"><summary style="cursor:pointer">個人資料蒐集告知（點開閱讀）</summary><p style="margin:8px 0 0">蒐集者：豪哥鮮遞。目的：處理本次年菜訂單的聯絡、出貨與售後服務。項目：姓名、手機、LINE 名稱、地址、備註。期間：至 2027/3/31 止，之後刪除電話、地址等可識別資料，只保留品項與金額做統計。對象與地區：僅豪哥鮮遞人員在台灣使用，不提供給第三方（宅配時提供收件資料給貨運業者）。你可以隨時在 LINE 群組請我們查詢、更正或刪除你的資料；不提供資料將無法完成訂購。另外，網站會匿名記錄瀏覽與點擊（例如看了哪些菜、從哪個連結進來），不含姓名、電話、地址，只用來改善菜單。</p></details>
+   <details class="small" style="margin:4px 0 8px"><summary style="cursor:pointer">個人資料蒐集告知（點開閱讀）</summary><p style="margin:8px 0 0">蒐集者：豪哥鮮遞（負責人：蔡小姐，聯絡信箱 haogosandyph@gmail.com）。目的：處理本次年菜訂單的聯絡、出貨與售後服務。項目：姓名、手機、LINE 名稱、地址、備註。期間：至 2027/3/31 止，之後刪除電話、地址等可識別資料，只保留品項與金額做統計。對象與地區：僅豪哥鮮遞人員在台灣使用，不提供給第三方（宅配時提供收件資料給貨運業者）。你可以隨時在 LINE 群組或寫信到 haogosandyph@gmail.com，請我們查詢、更正或刪除你的資料；不提供資料將無法完成訂購。另外，網站會匿名記錄瀏覽與點擊（例如看了哪些菜、從哪個連結進來），不含姓名、電話、地址，只用來改善菜單。</p></details>
    <label class="ck small" style="display:flex;gap:8px;align-items:flex-start"><input type="checkbox" id="fAgree" style="margin-top:3px">我已閱讀個人資料蒐集告知，同意豪哥鮮遞為處理本次訂單使用以上資料。</label>
    <p class="err" id="fErr"></p>
    <button class="btn red" style="width:100%" type="submit" id="fBtn">送出年菜訂單</button></form>`;
@@ -398,18 +412,19 @@ function renderForm() {
   $('#f').addEventListener('focusin', () => track('begin_checkout', '', 0, true));
   $('#f').addEventListener('change', e => { if (e.target.name === 'm') $('#addrBox').hidden = e.target.value !== 'delivery'; });
 }
-const ERR = { CLOSED: '年菜預購已經截止了，謝謝你的支持！', BAD_NAME: '請填寫姓名', BAD_PHONE: '請填寫正確的手機號碼', BAD_ADDRESS: '選擇宅配請填寫完整地址', BAD_DATE: '希望日期要在出貨日之後', NO_ITEMS: '還沒有選任何年菜', BAD_ITEM: '菜單剛剛有更新，請重新整理頁面', BAD_QTY: '數量不正確', TOO_MANY: '這支手機今天已經下過 3 筆訂單了，要加訂請在 LINE 群組告訴我們', BUSY: '現在下單的人比較多，請過幾分鐘再試一次', AGREE: '請先勾選同意個人資料蒐集告知', NEED_NY: '常備菜單是跟年菜一起加購的，請至少選一道年菜；只想買常備品可以到首頁每週訂購' };
+const ERR = { CLOSED: '年菜預購已經截止了，謝謝你的支持！', BAD_NAME: '請填寫姓名', BAD_PHONE: '請填寫正確的手機號碼', BAD_ADDRESS: '選擇宅配請填寫完整地址', BAD_DATE: '希望日期要在出貨日之後', NO_ITEMS: '還沒有選任何年菜', BAD_ITEM: '菜單剛剛有更新，請重新整理頁面', BAD_QTY: '數量不正確', TOO_MANY: '這支手機今天已經下過 3 筆訂單了，要加訂請在 LINE 群組告訴我們', BUSY: '現在下單的人比較多，請過幾分鐘再試一次', AGREE: '請先勾選同意個人資料蒐集告知', DELIVERY_MIN: '宅配需滿額：個人訂單 $3,000、團體訂購 $5,000。未達門檻請改選到店自取', NEED_NY: '常備菜單是跟年菜一起加購的，請至少選一道年菜；只想買常備品可以到首頁每週訂購' };
 const errText = m => { for (const k in ERR) if (String(m).includes(k)) return ERR[k]; return '送出失敗，請稍後再試，或在 LINE 群組告訴我們'; };
 async function submit(e) {
   e.preventDefault(); if (sending) return;
   const err = $('#fErr'); err.textContent = '';
   const method = (document.querySelector('input[name=m]:checked') || {}).value || 'pickup';
   const a = { p_name: $('#fName').value.trim(), p_phone: $('#fPhone').value.trim(), p_method: method, p_items: lines().map(l => ({ id: l.p.id, qty: l.q })),
-    p_address: method === 'delivery' ? $('#fAddr').value.trim() : '', p_want_date: $('#fDate').value || null, p_note: $('#fNote').value.trim(), p_line_name: $('#fLine').value.trim(), p_group: $('#fGroup').value || null };
+    p_address: method === 'delivery' ? $('#fAddr').value.trim() : '', p_want_date: $('#fDate').value || null, p_note: (method === 'delivery' && $('#fGrp') && $('#fGrp').checked ? '【團體訂購】' : '') + $('#fNote').value.trim(), p_line_name: $('#fLine').value.trim(), p_group: $('#fGroup').value || null };
   if (!a.p_name) return err.textContent = ERR.BAD_NAME;
   if (!/^\+?[0-9]{8,12}$/.test(a.p_phone.replace(/[^0-9+]/g, ''))) return err.textContent = ERR.BAD_PHONE;
   if (!$('#fAgree').checked) return err.textContent = ERR.AGREE;
   if (method === 'delivery' && a.p_address.length < 6) return err.textContent = ERR.BAD_ADDRESS;
+  if (method === 'delivery' && total() < (a.p_note.startsWith('【團體訂購】') ? 5000 : 3000)) return err.textContent = ERR.DELIVERY_MIN;
   if (!a.p_items.length) return err.textContent = ERR.NO_ITEMS;
   if (!lines().some(l => (D.products || []).includes(l.p))) return err.textContent = ERR.NEED_NY;
   sending = true; $('#fBtn').disabled = true; $('#fBtn').textContent = '送出中…';
@@ -444,7 +459,8 @@ function payBox(o) {
 }
 function tick() {
   const end = new Date(D.order_deadline + 'T23:59:59+08:00'), ms = end - new Date();
-  $('#fDead').textContent = fmtD(D.order_deadline); $('#fShip').textContent = fmtD(D.ship_from).replace(/（.）/, '') + ' 起';
+  if (D.shop_address) { $('#legalAddr').hidden = false; $('#legalAddr').textContent = '門市（竹北店）：' + D.shop_address; } $('#legalShip').textContent = fmtD(D.ship_from).replace(/（.）/, '');
+  $('#fDead').textContent = fmtD(D.order_deadline); $('#fShip').textContent = fmtD(D.ship_from).replace(/（.）/, '') + ' 起陸續';
   $('#fLeft').textContent = !D.accepting || ms <= 0 ? '已截止' : ms > 864e5 ? `${Math.ceil(ms / 864e5)} 天` : `${Math.floor(ms / 36e5)} 小時`;
 }
 async function load() {

@@ -206,6 +206,8 @@ footer .links a:hover{border-color:var(--pearl)}
 #stChk{margin-top:28px}
 .meth{display:flex;gap:10px;flex-wrap:wrap}.meth input{width:18px;height:18px;min-height:0;margin:0;flex:none}.meth label{white-space:nowrap;display:flex;align-items:center;gap:6px;border:1.5px solid var(--line);border-radius:12px;padding:10px 14px;cursor:pointer}
 [hidden]{display:none!important}
+footer .legal{margin-top:16px;font-size:13px;line-height:1.7;opacity:.85}footer .legal ul{margin:4px 0 0;padding-left:18px}footer .legal a{color:inherit}
+.sale{display:inline-block;font-style:normal;background:#c8372d;color:#fff;font-size:11px;font-weight:700;padding:1px 6px;border-radius:4px;vertical-align:2px;margin-left:4px}
 </style></head>
 <body>
 <div class="preview" id="preview"></div>
@@ -321,6 +323,11 @@ footer .links a:hover{border-color:var(--pearl)}
     <div><b>豪哥鮮遞</b><p style="margin:8px 0 0" id="fpick">每週四 16:00–21:00 現場取貨</p><p style="margin:2px 0 0" id="faddr"></p></div>
     <div class="links" id="flinks"></div>
   </div>
+  <div class="wrap legal"><b>購買須知</b><ul>
+    <li>賣家：豪哥鮮遞（負責人：蔡小姐）・聯絡信箱：<a href="mailto:haogosandyph@gmail.com">haogosandyph@gmail.com</a>，LINE 群組也可以直接詢問</li>
+    <li>本店商品為生鮮及冷凍食品，屬「易於腐敗、保存期限較短」之商品，依《通訊交易解除權合理例外情事適用準則》第 2 條，不適用消費者保護法七日解除權（七天鑑賞期）。商品如有瑕疵，請於收到後立即拍照並與我們聯絡。</li>
+    <li>網站上的料理照片為示意圖（部分由 AI 生成），實際商品以產品照及收到的實物為準。</li>
+  </ul></div>
 </footer>
 
 <div class="cart" id="cart" role="region" aria-label="購物車"><span id="cartTxt"></span><a class="btn pearl" href="#checkout" id="cartGo">確認訂單</a></div>
@@ -390,6 +397,7 @@ function demoShop() {
       I('d','紅盤子魚','兩尾裝・兩包',300,'fish','catch',0),
       I('e','小管一日乾','兩包特價',300,'squid','catch',null),
       I('f','花枝漿','一包',110,'cuttle','standing',null),
+      Object.assign(I('f2','漿漿組','3 條一組（三種口味各 1）',300,'cuttle','standing',null), { badge: '特價' }),
       I('g','花枝丸','一包',300,'ball','standing',null),
       I('h','花枝排','一包',300,'cuttle','standing',null),
       I('i','狗母魚丸','一包',100,'ball','standing',null),
@@ -558,7 +566,8 @@ function renderStChk() {
     <label class="fld" id="sAddrW" hidden><span>宅配地址</span><input id="sAddr" maxlength="150" autocomplete="street-address"></label>
     <label class="fld"><span>LINE 暱稱（選填）</span><input id="sLine" maxlength="40" value="${esc(me.line || '')}"></label>
     <label class="fld"><span>備註（選填）</span><textarea id="sNote" maxlength="300" placeholder="例如：想在哪個週四取貨"></textarea></label>
-    <label class="ck"><input type="checkbox" id="sAgree">我同意豪哥鮮遞使用以上資料處理這筆訂單（聯絡、取貨、出貨），不會提供給第三方。</label>
+    <details class="small" style="margin:4px 0 8px"><summary style="cursor:pointer">個人資料蒐集告知（點開閱讀）</summary><p style="margin:8px 0 0">蒐集者：豪哥鮮遞（負責人：蔡小姐，聯絡信箱 haogosandyph@gmail.com）。目的：處理本次訂單的聯絡、取貨、出貨與售後服務。項目：姓名、手機、LINE 名稱、地址、備註。期間：訂單完成後一段時間內刪除電話、地址等可識別資料，只保留品項與金額做統計。對象與地區：僅豪哥鮮遞人員在台灣使用，不提供給第三方（宅配時提供收件資料給貨運業者）。你可以隨時在 LINE 群組或寫信請我們查詢、更正或刪除你的資料；不提供資料將無法完成訂購。</p></details>
+    <label class="ck"><input type="checkbox" id="sAgree">我已閱讀個人資料蒐集告知，同意豪哥鮮遞使用以上資料處理這筆訂單（聯絡、取貨、出貨），不會提供給第三方。</label>
     <p class="err" id="sErr"></p>
     <button class="btn navy" style="width:100%" type="submit" id="sBtn">送出常備菜訂單</button>
     <p class="spec" style="text-align:center;margin:10px 0 0">送出後會拿到訂單編號，請截圖保存。</p>
@@ -619,7 +628,7 @@ async function loadStand() {
 function card(it, can, onsite, st) {
   const q = (st ? scart : cart)[it.id] || 0, out = it.remaining === 0;
   return `<article class="card${q ? ' on' : ''}${out ? ' out' : ''}" data-id="${esc(it.id)}"${st ? ' data-st="1"' : ''}>
-    <div class="crow"><div class="badge">${icon(it.icon, 'ic')}</div><div><h3>${esc(it.name)}</h3>${it.spec ? `<div class="spec">${esc(it.spec)}</div>` : ''}</div></div>
+    <div class="crow"><div class="badge">${icon(it.icon, 'ic')}</div><div><h3>${esc(it.name)}${it.badge ? ` <i class="sale">${esc(it.badge)}</i>` : ''}</h3>${it.spec ? `<div class="spec">${esc(it.spec)}</div>` : ''}</div></div>
     ${it.description ? `<p class="desc">${esc(it.description)}</p>` : ''}
     <div class="cfoot"><div>${priceHtml(it)}${it.remaining != null ? `<div class="left">${out ? '已售完' : `${onsite ? '現場' : ''}剩 ${it.remaining} 份`}</div>` : (onsite ? '<div class="left">現場有</div>' : '')}</div>
     ${can && !out ? `<div class="step"><button type="button" data-q="-1" aria-label="減少 ${esc(it.name)}">−</button><b>${q}</b><button type="button" data-q="1" aria-label="增加 ${esc(it.name)}">+</button></div>` : ''}</div></article>`;
