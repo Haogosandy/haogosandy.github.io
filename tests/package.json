@@ -1,0 +1,13 @@
+{
+  "name": "haogosandy-tests",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test:db": "node --test db.test.mjs",
+    "test:web": "python -m pytest test_e2e.py",
+    "test:live": "node --test live.test.mjs"
+  },
+  "devDependencies": {
+    "@electric-sql/pglite": "^0.6.4"
+  }
+}

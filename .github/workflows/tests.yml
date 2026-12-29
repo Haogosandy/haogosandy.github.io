@@ -1,0 +1,41 @@
+name: 自動化測試
+on:
+  push:
+    branches: [main]
+  pull_request:
+  schedule:
+    - cron: '17 0 * * *'        # 每天台灣時間 08:17 巡檢一次正式站
+  workflow_dispatch:
+
+jobs:
+  db:
+    name: 1 資料庫規則
+    runs-on: ubuntu-latest
+    defaults: { run: { working-directory: tests } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: npm install --no-audit --no-fund
+      - run: node --test --test-reporter=spec db.test.mjs
+
+  web:
+    name: 2 網頁操作
+    runs-on: ubuntu-latest
+    defaults: { run: { working-directory: tests } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - run: pip install pytest playwright && python -m playwright install --with-deps chromium
+      - run: python -m pytest -v test_e2e.py
+
+  live:
+    name: 3 正式站唯讀巡檢
+    runs-on: ubuntu-latest
+    defaults: { run: { working-directory: tests } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: node --test --test-reporter=spec live.test.mjs
