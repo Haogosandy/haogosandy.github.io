@@ -3,8 +3,6 @@ on:
   push:
     branches: [main]
   pull_request:
-  schedule:
-    - cron: '17 0 * * *'        # 每天台灣時間 08:17 巡檢一次正式站
   workflow_dispatch:
 
 jobs:
