@@ -326,7 +326,7 @@ const VAR = { jiang: ['花枝蝦漿', '花枝漿', '飛魚卵墨魚漿', '漿漿
 const CTRY = { it: '義大利', fr: '法國', es: '西班牙', gr: '希臘', us: '美國', se: '瑞典', mx: '墨西哥', jp: '日本' };
 const stByName = n => (D.standing || []).find(x => x.name === n);
 const dishImg = (it, d, k) => `ny/home/dish/${d.img || (it.id + '-' + (k + 1))}.jpg`;
-const HERO = { goumu: 'goumu-west' };
+const HERO = { goumu: 'goumu-west', dingxiang: 'dingxiang-bowl', xiaojuan: 'xiaojuan-bowl', 'haixian-ganbei': 'haixian-ganbei-bowl', ganbei: 'ganbei-bowl', wenzai: 'wenzai-bowl' };
 const heroImg = it => { if (HERO[it.id]) return `ny/home/dish/${HERO[it.id]}.jpg`; const i = (it.dishes || []).findIndex(d => d.img); const k = i < 0 ? 0 : i; return it.dishes && it.dishes[k] ? dishImg(it, it.dishes[k], k) : `ny/home/prod/${it.id}.jpg`; };
 function stepHTML(st, can, sm) {
   if (!st) return '<span class="small">LINE 群組 +1 預訂</span>';
@@ -343,9 +343,9 @@ function renderHome(can) {
       ? `<div class="vars">${names.map((n, i) => sts[i] || i < 3 ? `<div class="vr"><span>${esc(n)}${sts[i] && sts[i].badge ? ` <i class="sale">${esc(sts[i].badge)}</i> <b class="vp">${money(sts[i].price)}</b><small class="vs">${esc(sts[i].spec || '')}</small>` : ''}</span>${stepHTML(sts[i], can, true)}</div>` : '').join('')}</div>`
       : '';
     return `<article class="card${on ? ' on' : ''}" data-id="${esc(main ? main.id : 'h-' + it.id)}">
-    <div class="ph" data-a="${esc(heroImg(it))}" data-alab="看料理"><img class="ill" src="${esc(heroImg(it))}" alt="${esc(it.name)}料理提案" loading="lazy"><img class="real" src="ny/home/prod/${esc(it.id)}.jpg" alt="${esc(it.name)}產品照" loading="lazy"><span class="mode"><span class="a">料理提案</span><span class="b">產品照</span></span><button type="button" class="thumb" data-flip aria-label="切換${esc(it.name)}的料理照和產品照"><img src="ny/home/prod/${esc(it.id)}.jpg" alt="" loading="lazy"><span>看實品</span></button><span class="wt">${esc(it.qty)}</span>${it.rec ? '<span class="rec">闆娘推薦</span>' : ''}</div>
+    <div class="ph" data-a="${esc(heroImg(it))}" data-alab="看料理"><img class="ill" src="${esc(heroImg(it))}" alt="${esc(it.name)}料理提案" loading="lazy"><img class="real" src="ny/home/prod/${esc(it.id)}.jpg" alt="${esc(it.name)}產品照" loading="lazy"><span class="mode"><span class="a">${/-bowl$/.test(HERO[it.id] || '') ? '盛盤實拍' : '料理提案'}</span><span class="b">產品照</span></span><button type="button" class="thumb" data-flip aria-label="切換${esc(it.name)}的料理照和產品照"><img src="ny/home/prod/${esc(it.id)}.jpg" alt="" loading="lazy"><span>看實品</span></button><span class="wt">${esc(it.qty)}</span>${it.rec ? '<span class="rec">闆娘推薦</span>' : ''}</div>
     <div class="cb"><h3>${esc(it.name)}</h3><p>${esc(it.sub || (it.dishes || []).map(d => d.name).slice(0, 3).join('・'))}</p>
-    <button type="button" class="recipe" data-recipe="${esc(it.id)}">看料理提案 →</button>${body}
+    ${(it.dishes || []).length || it.guide ? `<button type="button" class="recipe" data-recipe="${esc(it.id)}">看料理提案 →</button>` : ''}${body}
     <div class="cf"><span class="price">${money(price)}${VAR[it.id] ? '<small style="font-size:13px;font-weight:400"> ／條</small>' : ''}</span>${VAR[it.id] ? '' : stepHTML(main, can)}</div></div></article>`; }).join('')}</div>`).join('');
 }
 function openRecipe(id) {

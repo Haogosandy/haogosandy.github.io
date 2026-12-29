@@ -181,5 +181,11 @@ window.MENU = [
       ing:["墨魚香腸 1 條","義大利麵 160g","蒜片 3 瓣","辣椒 1 根","橄欖油 2 大匙","九層塔 少許"],
       steps:["義大利麵煮到比包裝時間少 1 分鐘。","香腸切片煎香。","橄欖油炒香蒜片和辣椒，放入麵和少許煮麵水拌勻。","加入香腸和九層塔即可。"]}
   ]}
- ]}
+ ]},
+ { group:"澎湖醬料", en:"SAUCES", items:[
+  { id:"dingxiang", name:"澎湖丁香醬", qty:"一罐", price:"250", sub:"澎湖丁香魚・拌飯、拌麵、炒青菜", dishes:[] },
+  { id:"xiaojuan", name:"澎湖小卷醬", qty:"一罐", price:"320", sub:"澎湖小卷・拌飯、拌麵、炒青菜", dishes:[] },
+  { id:"haixian-ganbei", name:"海鮮干貝醬", qty:"一罐", price:"280", sub:"干貝加海鮮・拌飯、拌麵、炒青菜", dishes:[] },
+  { id:"ganbei", name:"純干貝醬", qty:"一罐", price:"350", sub:"整顆干貝・拌飯、拌麵、炒青菜", dishes:[] },
+  { id:"wenzai", name:"吻仔魚醬", qty:"一罐", price:"300", sub:"吻仔魚・拌飯、拌麵、炒青菜", dishes:[] } ]},
 ];

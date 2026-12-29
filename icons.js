@@ -1,5 +1,6 @@
 // 豪哥鮮遞 海鮮線條圖示（網站與後台共用）
 window.HG_ICONS = {
+  jar: '<path d="M20 14h24v7H20z"/><path d="M21 21c-4 3-5 6-5 10v19c0 4 3 7 7 7h18c4 0 7-3 7-7V31c0-4-1-7-5-10"/><path d="M16 34h32M16 46h32"/><path d="M26 40c3-2 9-2 12 0"/>',
   fish: '<path d="M7 32c8-11 22-15 34-10 4 2 8 6 11 10-3 4-7 8-11 10-12 5-26 1-34-10z"/><path d="M52 32l9-9v18z"/><path d="M30 23c2.5 5 2.5 13 0 18"/><circle cx="18" cy="29.5" r="1.8" fill="currentColor" stroke="none"/>',
   shrimp: '<path d="M46 12c-16-1-30 10-30 25 0 9 7 15 15 15h5"/><path d="M46 12c4 4 4 10 0 14-6-2-12 0-15 5"/><path d="M23 26l7 5M19 35l9 2M20 44l8-2"/><path d="M36 52l7 5M36 52l7-4"/><path d="M47 12l12-7M47 13l13 2"/>',
   squid: '<path d="M32 5c-8 8-11 18-11 29h22c0-11-3-21-11-29z"/><path d="M21 34l-7 5M43 34l7 5"/><path d="M25 34c0 8-2 14-5 21M29.5 34c0 8 0 14-1 23M34.5 34c0 8 0 14 1 23M39 34c0 8 2 14 5 21"/><circle cx="28" cy="27" r="1.6" fill="currentColor" stroke="none"/><circle cx="36" cy="27" r="1.6" fill="currentColor" stroke="none"/>',
