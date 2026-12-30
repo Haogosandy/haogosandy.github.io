@@ -21,7 +21,7 @@ function serverKey() {
 }
 const db = createClient(Deno.env.get('SUPABASE_URL')!, serverKey(), { auth: { persistSession: false } });
 const SITE = 'https://haogosandy.github.io/?src=line';
-const WELCOME = '新的人請看公告喔～';
+const WELCOME = '歡迎加入豪哥鮮遞 🐟 新春年菜預購到 1/12，線上下單：https://haogosandy.github.io/newyear.html?src=line\n平常的漁獲會發在群組，回「+1」就能預訂，週四在竹北店取貨。訂購方式也寫在群組公告裡喔！';
 const FAQ: [string, RegExp, string][] = [
   ['order', /(怎麼|如何|要怎樣|怎樣)(訂|下單|預訂|購買|買)/, `回覆 +1 就能預訂，也可以到官網下單：\n${SITE}`],
   ['pickup', /取貨時間|(幾點|什麼時候|哪時候|何時).{0,4}(取貨|拿貨|可以拿)/, '每週四 16:00–21:00 在竹北店取貨。'],
